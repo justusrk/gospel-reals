@@ -4,43 +4,32 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>You will rise from the dead</title>
-<meta name="claude:search" content="A short, story-style animated reel that walks through Bible verses on the resurrection of all people, the righteous and the wicked. Viewers tap through scenes on a starry night sky that turns to dawn, ending with an invitation. Similar to Instagram stories or a scripture slideshow.">
-<meta name="description" content="You will rise from the dead. Are you ready for the next life? What the Bible says about the resurrection of everyone.">
+<meta name="claude:search" content="A short, illustrated and animated story reel about the resurrection. Jesus speaks John 5:28-29, the voice of Jesus sounds over a graveyard at night and reaches into the ground, the dust of a buried body comes back together, and the person rises with others into the dawn. Ends with the two resurrections and an invitation. Similar to Instagram stories with animated illustration.">
+<meta name="description" content="One day you will hear the voice of Jesus, and you will rise from the dead. Are you ready for the next life?">
 <meta name="theme-color" content="#08090a">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --ink: #f7f8f8;
-    --muted: #8a8f98;
-    --gold: #ff5c5f;   /* accent (red) */
+    --muted: #a0a5ad;
+    --accent: #ff5c5f;
     --ember: #ff4d4f;
     --night: #08090a;
     --line: rgba(255,255,255,.09);
-    --serif: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; background: var(--night); color: var(--ink); overflow: hidden; }
-  body { font-family: var(--sans); -webkit-tap-highlight-color: transparent; user-select: none; }
+  body { font-family: var(--font); -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
 
-  #sky { position: fixed; inset: 0; width: 100%; height: 100%; }
-  .glow {
-    position: fixed; left: 50%; bottom: -40vh; width: 160vmax; height: 80vh;
-    transform: translateX(-50%);
-    background: radial-gradient(ellipse at 50% 100%, rgba(255,77,79,.5), rgba(255,138,92,.16) 40%, transparent 70%);
-    opacity: var(--dawn, 0); transition: opacity 2.4s ease, bottom 2.4s ease;
-    pointer-events: none;
-  }
-  body.dawn .glow { bottom: -10vh; }
-  body.judgement .glow {
-    background: radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.22), rgba(255,77,79,.10) 45%, transparent 70%);
-    top: -30vh; bottom: auto;
-  }
+  #sky, #world { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .scrim { position: fixed; left: 0; right: 0; top: 0; height: 48vh; pointer-events: none;
+    background: linear-gradient(rgba(8,9,10,.92), rgba(8,9,10,.6) 55%, transparent); opacity: var(--scrim, .7); transition: opacity 1.2s ease; }
+  .veil { position: fixed; inset: 0; pointer-events: none; background: rgba(8,9,10,.85); opacity: 0; transition: opacity 1.4s ease; }
+  body.dim .veil { opacity: 1; }
+  body.dim-soft .veil { opacity: .7; }
 
-  .grid { position: fixed; inset: 0; pointer-events: none;
-    background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
-    background-size: 44px 44px; -webkit-mask-image: radial-gradient(70% 55% at 50% 0%, #000, transparent 75%); mask-image: radial-gradient(70% 55% at 50% 0%, #000, transparent 75%); }
   .stage { position: fixed; inset: 0; display: flex; justify-content: center; }
   .frame {
     position: relative; width: 100%; max-width: 480px; height: 100%;
@@ -51,36 +40,33 @@
   .bars { display: flex; gap: 4px; z-index: 3; }
   .bar { flex: 1; height: 3px; border-radius: 3px; background: rgba(255,255,255,.22); overflow: hidden; }
   .bar i { display: block; height: 100%; width: 0; background: var(--ink); }
-  .bar.done i { width: 100%; }
 
   .scenes { position: relative; flex: 1; }
   .scene {
-    position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center;
-    gap: 18px; opacity: 0; visibility: hidden; transition: opacity .7s ease, visibility 0s linear .7s;
+    position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-start;
+    padding-top: 26px; gap: 16px; opacity: 0; visibility: hidden; transition: opacity .7s ease, visibility 0s linear .7s;
   }
+  .scene.mid { justify-content: center; padding-top: 0; }
   .scene.on { opacity: 1; visibility: visible; transition: opacity .7s ease; }
 
   .kicker { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 99px;
-    border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.04); font-size: 13px; font-weight: 500; color: #d0d3d9; }
-  .kicker::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 8px var(--gold); }
-  h1, h2 { font-family: var(--serif); font-weight: 600; line-height: 1.1; letter-spacing: -.025em;
-    color: var(--ink); }
-  h1 em, h2 em { font-style: normal; color: var(--gold); }
-  h1 { font-size: clamp(36px, 10.5vw, 52px); }
+    border: 1px solid rgba(255,255,255,.14); background: rgba(8,9,10,.5); font-size: 13px; font-weight: 500; color: #d0d3d9;
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  .kicker::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+  h1, h2 { font-weight: 600; line-height: 1.1; letter-spacing: -.025em; color: var(--ink); text-shadow: 0 2px 24px rgba(0,0,0,.6); }
+  h1 em, h2 em, p em { font-style: normal; color: var(--accent); }
+  h1 { font-size: clamp(38px, 11vw, 56px); }
   h2 { font-size: clamp(28px, 8vw, 40px); }
-  .big { font-size: clamp(44px, 13vw, 64px); }
-  p.lead { font-size: 19px; line-height: 1.5; color: var(--muted); }
-  em.gold { font-style: normal; color: var(--gold); }
-  em.ember { font-style: normal; color: var(--ember); }
+  p.lead { font-size: 18px; line-height: 1.5; color: var(--muted); text-shadow: 0 1px 12px rgba(0,0,0,.8); }
 
   blockquote {
-    font-family: var(--serif); font-size: clamp(19px, 5.2vw, 23px); line-height: 1.5; letter-spacing: -.01em;
-    border: 1px solid var(--line); border-radius: 14px; padding: 18px 18px; background: rgba(255,255,255,.03);
+    font-size: clamp(18px, 5vw, 22px); line-height: 1.5; letter-spacing: -.01em;
+    border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; background: rgba(12,13,15,.62);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
   }
-  cite { display: block; margin-top: 10px; font-family: var(--sans); font-style: normal;
-         font-size: 13px; font-weight: 500; color: var(--gold); }
+  blockquote.small { font-size: 15px; padding: 12px 14px; color: #cfd2d8; }
+  cite { display: block; margin-top: 10px; font-style: normal; font-size: 13px; font-weight: 500; color: var(--accent); }
 
-  /* word-by-word reveal */
   .w { display: inline-block; opacity: 0; transform: translateY(14px); filter: blur(4px); }
   .scene.on .w { animation: rise .8s cubic-bezier(.2,.7,.2,1) forwards; animation-delay: calc(var(--i) * 70ms + 250ms); }
   .fade { opacity: 0; }
@@ -88,43 +74,27 @@
   @keyframes rise { to { opacity: 1; transform: none; filter: none; } }
 
   .split { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .door { border: 1px solid var(--line); background: rgba(255,255,255,.03); border-radius: 14px; padding: 18px 14px; text-align: center; }
-  .door b { display: block; font-family: var(--serif); font-size: 22px; margin-bottom: 6px; }
+  .door { border: 1px solid var(--line); background: rgba(12,13,15,.7); border-radius: 14px; padding: 18px 14px; text-align: center; }
+  .door b { display: block; font-size: 22px; margin-bottom: 6px; }
   .door span { font-size: 14px; color: var(--muted); line-height: 1.4; }
   .door.life { border-color: rgba(255,255,255,.45); box-shadow: 0 0 40px rgba(255,255,255,.12) inset; }
-  .door.life b { color: #fff; }
   .door.death { border-color: rgba(255,77,79,.45); }
   .door.death b { color: var(--ember); }
-
-  .book {
-    align-self: center; width: 120px; height: 84px; position: relative; perspective: 400px; margin-bottom: 6px;
-  }
-  .book::before, .book::after {
-    content: ""; position: absolute; top: 0; width: 50%; height: 100%;
-    background: linear-gradient(#f7f8f8, #c9cbd2); border-radius: 3px;
-  }
-  .book::before { left: 0; transform-origin: right; }
-  .book::after { right: 0; transform-origin: left; }
-  .scene.on .book::before { animation: openL 1.4s ease forwards .3s; transform: rotateY(-80deg); }
-  .scene.on .book::after { animation: openR 1.4s ease forwards .3s; transform: rotateY(80deg); }
-  @keyframes openL { to { transform: rotateY(-8deg); } }
-  @keyframes openR { to { transform: rotateY(8deg); } }
 
   .actions { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
   .btn {
     display: block; text-align: center; padding: 15px 18px; border-radius: 999px; font-size: 16px; font-weight: 600;
-    text-decoration: none; color: #fff; background: linear-gradient(135deg, #ff4d4f, #ff6a4d); border: 0; box-shadow: 0 0 24px rgba(255,77,79,.35); cursor: pointer; font-family: inherit;
+    text-decoration: none; color: #fff; background: linear-gradient(135deg, #ff4d4f, #ff8a5c); border: 0;
+    box-shadow: 0 0 24px rgba(255,77,79,.35); cursor: pointer; font-family: inherit;
   }
-  .btn.ghost { background: rgba(255,255,255,.04); color: var(--ink); border: 1px solid rgba(255,255,255,.14); box-shadow: none; }
+  .btn.ghost { background: rgba(255,255,255,.06); color: var(--ink); border: 1px solid rgba(255,255,255,.16); box-shadow: none; }
 
-  .hint {
-    position: absolute; bottom: 0; left: 0; right: 0; text-align: center; font-size: 12px; color: rgba(255,255,255,.4);
-    letter-spacing: .1em; transition: opacity .6s;
-  }
+  .hint { position: absolute; bottom: max(22px, env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center; font-size: 12px;
+    color: rgba(255,255,255,.45); letter-spacing: .1em; transition: opacity .6s; }
   .tap { position: absolute; top: 40px; bottom: 0; z-index: 2; }
   .tap.prev { left: 0; width: 30%; }
   .tap.next { right: 0; width: 70%; }
-  .scene.final.on ~ .tap, .final-mode .tap { display: none; }
+  .final-mode .tap { display: none; }
 
   @media (prefers-reduced-motion: reduce) {
     .w, .fade { animation: none !important; opacity: 1; transform: none; filter: none; }
@@ -134,8 +104,140 @@
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
-<div class="glow" aria-hidden="true"></div>
-<div class="grid" aria-hidden="true"></div>
+
+<!-- The illustrated world. JS moves the camera (viewBox) and animates the pieces per scene. -->
+<svg id="world" viewBox="0 0 400 700" aria-hidden="true">
+  <defs>
+    <radialGradient id="gHeaven" cx="50%" cy="0%" r="70%">
+      <stop offset="0" stop-color="#fff" stop-opacity=".95"/>
+      <stop offset=".18" stop-color="#ffd2c2" stop-opacity=".55"/>
+      <stop offset=".5" stop-color="#ff6a4d" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#ff4d4f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gBeam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#ff8a5c" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="gDawn" cx="50%" cy="100%" r="60%">
+      <stop offset="0" stop-color="#ff8a5c" stop-opacity=".75"/>
+      <stop offset=".4" stop-color="#ff4d4f" stop-opacity=".25"/>
+      <stop offset="1" stop-color="#ff4d4f" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="gHalo">
+      <stop offset="0" stop-color="#fff" stop-opacity=".9"/>
+      <stop offset=".25" stop-color="#ffd9cc" stop-opacity=".45"/>
+      <stop offset=".6" stop-color="#ff5c5f" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#ff4d4f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gSoil" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#121315"/>
+      <stop offset=".35" stop-color="#0d0e10"/>
+      <stop offset="1" stop-color="#0a0a0b"/>
+    </linearGradient>
+    <linearGradient id="gStone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a2c31"/>
+      <stop offset="1" stop-color="#17181b"/>
+    </linearGradient>
+    <filter id="fGlow" x="-60%" y="-30%" width="220%" height="160%">
+      <feGaussianBlur stdDeviation="6" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <!-- A person, feet at 0,0, ~150 tall. Built from rounded strokes so JS can sample the same shape for the dust. -->
+    <g id="person" stroke="#fff" stroke-linecap="round" fill="none">
+      <line x1="0" y1="-139" x2="0" y2="-139" stroke-width="22"/>
+      <line x1="0" y1="-118" x2="0" y2="-74" stroke-width="32"/>
+      <line x1="0" y1="-74" x2="0" y2="-62" stroke-width="28"/>
+      <line x1="-7" y1="-62" x2="-9" y2="-4" stroke-width="14"/>
+      <line x1="7" y1="-62" x2="9" y2="-4" stroke-width="14"/>
+      <line x1="-17" y1="-113" x2="-23" y2="-68" stroke-width="11"/>
+      <line x1="17" y1="-113" x2="23" y2="-68" stroke-width="11"/>
+    </g>
+  </defs>
+
+  <!-- sky -->
+  <g id="moon" opacity="1">
+    <circle cx="318" cy="150" r="20" fill="#e9e9ea" opacity=".85"/>
+    <circle cx="328" cy="143" r="18" fill="#08090a"/>
+  </g>
+  <g id="heaven" opacity="0">
+    <polygon points="160,-120 240,-120 420,560 -20,560" fill="url(#gBeam)" opacity=".5"/>
+    <ellipse cx="200" cy="-40" rx="420" ry="300" fill="url(#gHeaven)"/>
+  </g>
+  <ellipse id="dawn" cx="200" cy="560" rx="700" ry="260" fill="url(#gDawn)" opacity="0"/>
+
+  <!-- far risers come up from behind the back hill -->
+  <g id="farRisers" opacity="0">
+    <use href="#person" transform="translate(150 520) scale(.32)" opacity=".7"/>
+    <use href="#person" transform="translate(262 516) scale(.3)" opacity=".7"/>
+    <use href="#person" transform="translate(-40 525) scale(.3)" opacity=".6"/>
+    <use href="#person" transform="translate(450 522) scale(.3)" opacity=".6"/>
+  </g>
+
+  <!-- back hills + distant stones -->
+  <path d="M-800 560 L-800 520 C-600 480 -420 510 -260 495 C-100 480 40 525 120 512 C200 498 250 470 320 488 C420 512 520 480 640 498 C800 520 1000 490 1200 505 L1200 560 Z" fill="#0d0e10"/>
+  <g fill="#1b1c20">
+    <rect x="70" y="502" width="9" height="14" rx="4"/>
+    <rect x="232" y="486" width="8" height="13" rx="4"/>
+    <rect x="372" y="496" width="9" height="14" rx="4"/>
+    <rect x="-90" y="500" width="9" height="14" rx="4"/>
+    <rect x="520" y="490" width="9" height="14" rx="4"/>
+  </g>
+
+  <!-- Jesus on the hill -->
+  <g id="jesus" transform="translate(200 528)" opacity="0">
+    <circle cx="0" cy="-70" r="120" fill="url(#gHalo)"/>
+    <g fill="#08090a" stroke="rgba(255,255,255,.35)" stroke-width="1">
+      <circle cx="0" cy="-99" r="9"/>
+      <path d="M-6 -89 C-13 -87 -17 -82 -19 -73 L-44 -55 C-47 -52 -46 -48 -42 -49 L-21 -59 L-27 0 L27 0 L21 -59 L42 -49 C46 -48 47 -52 44 -55 L19 -73 C17 -82 13 -87 6 -89 Z"/>
+    </g>
+  </g>
+  <path d="M120 560 C150 528 250 528 280 560 Z" fill="#0f1012"/>
+
+  <!-- ground and soil cross-section -->
+  <path d="M-800 560 C-500 552 -200 566 0 559 C150 554 260 564 400 558 C600 552 900 566 1200 560 L1200 1300 L-800 1300 Z" fill="url(#gSoil)"/>
+  <path d="M-800 560 C-500 552 -200 566 0 559 C150 554 260 564 400 558 C600 552 900 566 1200 560" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="1"/>
+  <g fill="none" stroke="rgba(255,255,255,.045)" stroke-width="1">
+    <path d="M-800 650 C-400 640 -100 664 200 648 C500 634 800 660 1200 646"/>
+    <path d="M-800 760 C-450 772 -150 748 200 764 C520 778 860 752 1200 766"/>
+    <path d="M-800 980 C-420 968 -120 994 200 978 C520 964 880 990 1200 976"/>
+    <path d="M-800 1100 C-420 1112 -120 1090 200 1104 C520 1116 880 1094 1200 1106"/>
+  </g>
+  <g fill="rgba(255,255,255,.05)">
+    <ellipse cx="40" cy="700" rx="6" ry="3"/><ellipse cx="330" cy="690" rx="5" ry="3"/>
+    <ellipse cx="90" cy="820" rx="4" ry="2.5"/><ellipse cx="350" cy="840" rx="7" ry="3.5"/>
+    <ellipse cx="300" cy="1010" rx="6" ry="3"/><ellipse cx="60" cy="1040" rx="5" ry="3"/>
+    <ellipse cx="180" cy="720" rx="3" ry="2"/><ellipse cx="250" cy="1060" rx="4" ry="2"/>
+  </g>
+  <!-- grave shafts -->
+  <g fill="rgba(255,255,255,.012)" stroke="rgba(255,255,255,.035)" stroke-dasharray="3 6">
+    <rect x="112" y="562" width="176" height="352" rx="6"/>
+    <rect x="20" y="562" width="80" height="220" rx="6"/>
+    <rect x="300" y="562" width="80" height="220" rx="6"/>
+  </g>
+  <ellipse id="burst" cx="200" cy="560" rx="120" ry="18" fill="url(#gHalo)" opacity="0"/>
+
+  <!-- headstones -->
+  <g>
+    <path d="M100 560 L100 508 C100 488 150 488 150 508 L150 560 Z" fill="url(#gStone)" stroke="rgba(255,255,255,.12)"/>
+    <path d="M125 512 L125 540 M115 521 L135 521" stroke="rgba(255,255,255,.28)" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M44 560 L44 524 C44 510 76 510 76 524 L76 560 Z" fill="url(#gStone)" stroke="rgba(255,255,255,.1)"/>
+    <path d="M322 560 L322 528 C322 515 352 515 352 528 L352 560 Z" fill="url(#gStone)" stroke="rgba(255,255,255,.1)"/>
+    <path d="M-120 560 L-120 526 C-120 512 -90 512 -90 526 L-90 560 Z" fill="url(#gStone)"/>
+    <path d="M480 560 L480 524 C480 510 512 510 512 524 L512 560 Z" fill="url(#gStone)"/>
+  </g>
+
+  <g id="waves" fill="none" stroke="#ffc2ab" stroke-width="2"></g>
+  <g id="dust"></g>
+
+  <g id="risers">
+    <use id="r1" href="#person" filter="url(#fGlow)" opacity="0"/>
+    <use id="r2" href="#person" filter="url(#fGlow)" opacity="0"/>
+  </g>
+  <g id="body" opacity="0"><use href="#person" filter="url(#fGlow)"/></g>
+</svg>
+
+<div class="scrim" aria-hidden="true"></div>
+<div class="veil" aria-hidden="true"></div>
 
 <main class="stage">
   <div class="frame">
@@ -143,80 +245,69 @@
 
     <div class="scenes" id="scenes">
 
-      <section class="scene" data-dur="5200" data-mood="night">
-        <div class="kicker">This is certain</div>
-        <h1 class="words">You will rise from the dead.</h1>
-        <h2 class="fade" style="--d:1.6s; color: var(--gold)">Are you ready for the next life?</h2>
+      <section class="scene" data-dur="4800">
+        <h1 class="words">Jesus said…</h1>
       </section>
 
-      <section class="scene" data-dur="6500" data-mood="night">
-        <h2 class="words">Not just Jesus. Not just “good people.”</h2>
-        <p class="lead fade" style="--d:1.4s">The Bible says <em class="gold">every person who has ever lived</em> will be raised. Including you.</p>
-      </section>
-
-      <section class="scene" data-dur="9500" data-mood="night">
+      <section class="scene" data-dur="11000">
         <blockquote class="fade" style="--d:.3s">
-          “The hour is coming, in the which all that are in the graves shall hear his voice, and shall come forth; they that have done good, unto the resurrection of life; and they that have done evil, unto the resurrection of damnation.”
+          “Marvel not at this: for the hour is coming, in the which all that are in the graves shall hear his voice, and shall come forth…”
           <cite>Jesus · John 5:28-29</cite>
         </blockquote>
       </section>
 
-      <section class="scene" data-dur="9000" data-mood="night">
-        <blockquote class="fade" style="--d:.3s">
-          “And many of them that sleep in the dust of the earth shall awake, some to everlasting life, and some to shame and everlasting contempt.”
-          <cite>Daniel 12:2</cite>
-        </blockquote>
-        <p class="lead fade" style="--d:2.2s">Paul said the same: “there shall be a resurrection of the dead, <em class="gold">both of the just and unjust</em>.” <span style="white-space:nowrap">(Acts 24:15)</span></p>
+      <section class="scene" data-dur="4500">
+        <h1 class="words">One day…</h1>
       </section>
 
-      <section class="scene" data-dur="6500" data-mood="night">
-        <h2 class="words">Everyone rises. But not everyone rises to the same place.</h2>
-        <div class="split fade" style="--d:1.8s">
+      <section class="scene" data-dur="6000">
+        <h2 class="words">You will hear the voice of <em>Jesus.</em></h2>
+      </section>
+
+      <section class="scene" data-dur="6000">
+        <h2 class="words">Even if you are dead…</h2>
+        <p class="lead fade" style="--d:1.4s">Even if your body has long since turned to dust.</p>
+      </section>
+
+      <section class="scene" data-dur="6500">
+        <h2 class="words">…you will hear <em>the voice.</em></h2>
+      </section>
+
+      <section class="scene" data-dur="9000">
+        <h2 class="words">Your decomposed body will start <em>reconstructing itself.</em></h2>
+        <blockquote class="small fade" style="--d:2.4s">
+          “…and the bones came together, bone to his bone.”
+          <cite>Ezekiel 37:7</cite>
+        </blockquote>
+      </section>
+
+      <section class="scene" data-dur="8000">
+        <h1 class="words">And you will <em>rise.</em></h1>
+        <p class="lead fade" style="--d:2.6s">You, and every person who has ever lived.</p>
+      </section>
+
+      <section class="scene" data-dur="11000">
+        <h2 class="words">Everyone rises. But not to the same place.</h2>
+        <blockquote class="fade" style="--d:1.6s">
+          “…they that have done good, unto the resurrection of life; and they that have done evil, unto the resurrection of damnation.”
+          <cite>Jesus · John 5:29</cite>
+        </blockquote>
+        <div class="split fade" style="--d:3s">
           <div class="door life"><b>Life</b><span>with God, forever</span></div>
           <div class="door death"><b>Judgement</b><span>apart from God, forever</span></div>
         </div>
       </section>
 
-      <section class="scene" data-dur="10000" data-mood="dawn">
-        <div class="kicker">The first resurrection</div>
-        <blockquote class="fade" style="--d:.4s">
-          “Blessed and holy is he that hath part in the first resurrection: on such the second death hath no power, but they shall be priests of God and of Christ, and shall reign with him a thousand years.”
-          <cite>Revelation 20:6</cite>
-        </blockquote>
-        <p class="lead fade" style="--d:2.6s">Those who belong to Christ are raised to life and reign with him. “But the rest of the dead lived not again until the thousand years were finished.” <span style="white-space:nowrap">(Rev 20:5)</span></p>
-      </section>
-
-      <section class="scene" data-dur="10500" data-mood="judgement">
-        <div class="kicker">The great white throne</div>
-        <div class="book" aria-hidden="true"></div>
-        <blockquote class="fade" style="--d:.8s">
-          “And I saw the dead, small and great, stand before God; and the books were opened: and another book was opened, which is the book of life: and the dead were judged … according to their works.”
-          <cite>Revelation 20:12</cite>
-        </blockquote>
-      </section>
-
-      <section class="scene" data-dur="7000" data-mood="judgement">
-        <blockquote class="fade" style="--d:.3s">
-          “And whosoever was not found written in the book of life was cast into the lake of fire.”
-          <cite>Revelation 20:15</cite>
-        </blockquote>
-        <p class="lead fade" style="--d:1.8s">This is <em class="ember">the second death</em>. And no one is good enough to escape it on their own works.</p>
-      </section>
-
-      <section class="scene" data-dur="6000" data-mood="night">
-        <h2 class="big words">The question is not <em>if</em> you will rise.</h2>
-        <h2 class="fade" style="--d:2.2s; color: var(--gold)">It is <em>to what.</em></h2>
-      </section>
-
-      <section class="scene" data-dur="9000" data-mood="dawn">
-        <blockquote class="fade" style="--d:.3s">
+      <section class="scene" data-dur="10000">
+        <h2 class="words">Are you ready for the <em>next life?</em></h2>
+        <blockquote class="fade" style="--d:1.6s">
           “I am the resurrection, and the life: he that believeth in me, though he were dead, yet shall he live.”
           <cite>Jesus · John 11:25</cite>
         </blockquote>
-        <p class="lead fade" style="--d:2.2s">Jesus died for your sins and rose again. Whoever trusts in him has their name written in the book of life.</p>
+        <p class="lead fade" style="--d:3s">No one is good enough on their own. Jesus died for your sins and rose again. Whoever trusts in him will rise to life.</p>
       </section>
 
-      <section class="scene final" data-dur="0" data-mood="dawn">
+      <section class="scene final" data-dur="0">
         <div class="kicker">Your next step</div>
         <h2 class="words">Rise to life. Come and hear more.</h2>
         <p class="lead fade" style="--d:1.2s">We would love to pray with you and open the Bible together.</p>
@@ -237,73 +328,55 @@
 
 <script>
 (() => {
+  const $ = id => document.getElementById(id);
   const scenes = [...document.querySelectorAll('.scene')];
-  const barsEl = document.getElementById('bars');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const NS = 'http://www.w3.org/2000/svg';
 
-  // Split .words headings into animated spans, keeping inline tags intact.
+  // ---------- word-by-word headings ----------
   document.querySelectorAll('.words').forEach(el => {
     let i = 0;
-    const walk = node => {
-      [...node.childNodes].forEach(n => {
-        if (n.nodeType === 3) {
-          const frag = document.createDocumentFragment();
-          n.textContent.split(/(\s+)/).forEach(part => {
-            if (!part) return;
-            if (/^\s+$/.test(part)) { frag.append(part); return; }
-            const s = document.createElement('span');
-            s.className = 'w'; s.style.setProperty('--i', i++); s.textContent = part;
-            frag.append(s);
-          });
-          n.replaceWith(frag);
-        } else if (n.nodeType === 1) walk(n);
-      });
-    };
+    const walk = node => [...node.childNodes].forEach(n => {
+      if (n.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach(part => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.append(part); return; }
+          const s = document.createElement('span');
+          s.className = 'w'; s.style.setProperty('--i', i++); s.textContent = part; frag.append(s);
+        });
+        n.replaceWith(frag);
+      } else if (n.nodeType === 1) walk(n);
+    });
     walk(el);
   });
 
+  // ---------- story player ----------
   const bars = scenes.map(() => {
     const b = document.createElement('div'); b.className = 'bar';
-    const i = document.createElement('i'); b.append(i); barsEl.append(b); return b;
+    const i = document.createElement('i'); b.append(i); $('bars').append(b); return b;
   });
-
-  let idx = -1, start = 0, elapsed = 0, paused = false;
+  let idx = 0, start = 0, elapsed = 0, paused = false;
+  const sceneTime = now => Math.max(0, paused ? elapsed : elapsed + (now - start)) / 1000;
 
   function show(n) {
     n = Math.max(0, Math.min(scenes.length - 1, n));
     scenes.forEach((s, k) => s.classList.toggle('on', k === n));
-    bars.forEach((b, k) => { b.classList.toggle('done', k < n); b.firstChild.style.width = k < n ? '100%' : '0'; });
-    const mood = scenes[n].dataset.mood;
-    document.body.classList.toggle('dawn', mood === 'dawn');
-    document.body.classList.toggle('judgement', mood === 'judgement');
-    document.body.style.setProperty('--dawn', mood === 'night' ? 0 : 1);
+    bars.forEach((b, k) => b.firstChild.style.width = k < n ? '100%' : '0');
     document.body.classList.toggle('final-mode', scenes[n].classList.contains('final'));
-    document.getElementById('hint').style.opacity = n === 0 ? 1 : 0;
+    document.body.classList.toggle('dim', n === 8);
+    document.body.classList.toggle('dim-soft', n >= 9);
+    $('hint').style.opacity = n === 0 ? 1 : 0;
     idx = n; elapsed = 0; start = performance.now();
-  }
-
-  function tick(now) {
-    const dur = +scenes[idx].dataset.dur;
-    if (!paused && dur) {
-      const t = elapsed + (now - start);
-      bars[idx].firstChild.style.width = Math.min(100, t / dur * 100) + '%';
-      if (t >= dur) show(idx + 1);
-    } else if (!dur) bars[idx].firstChild.style.width = '100%';
-    requestAnimationFrame(tick);
   }
 
   const pause = () => { if (!paused) { paused = true; elapsed += performance.now() - start; } };
   const resume = () => { if (paused) { paused = false; start = performance.now(); } };
-
   let pressT = 0;
   [['tapNext', 1], ['tapPrev', -1]].forEach(([id, dir]) => {
-    const el = document.getElementById(id);
+    const el = $(id);
     el.addEventListener('pointerdown', () => { pressT = performance.now(); pause(); });
-    el.addEventListener('pointerup', () => {
-      const held = performance.now() - pressT > 300;
-      resume();
-      if (!held) show(idx + dir);
-    });
+    el.addEventListener('pointerup', () => { const held = performance.now() - pressT > 300; resume(); if (!held) show(idx + dir); });
     el.addEventListener('pointerleave', resume);
   });
   document.addEventListener('keydown', e => {
@@ -311,32 +384,183 @@
     if (e.key === 'ArrowLeft') show(idx - 1);
   });
   document.addEventListener('visibilitychange', () => document.hidden ? pause() : resume());
-  document.getElementById('replay').addEventListener('click', () => show(0));
+  $('replay').addEventListener('click', () => show(0));
+  // ?s=N jumps to a scene (handy for previews)
+  const qs = new URLSearchParams(location.search);
 
-  show(0);
-  requestAnimationFrame(tick);
+  // ---------- helpers ----------
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const lerp = (a, b, p) => a + (b - a) * p;
+  const ease = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+  const prog = (t, a, b) => ease(clamp((t - a) / (b - a)));
+  const rand = (a, b) => a + Math.random() * (b - a);
 
-  // Starfield with slow upward drift ("rising").
-  const c = document.getElementById('sky'), x = c.getContext('2d');
+  // ---------- the person shape, sampled for the dust ----------
+  // segments: [x1,y1,x2,y2,radius] in the same coords as <g id="person">
+  const SEG = [...document.querySelectorAll('#person line')].map(l =>
+    ['x1', 'y1', 'x2', 'y2'].map(a => +l.getAttribute(a)).concat(+l.getAttribute('stroke-width') / 2));
+  const area = SEG.map(([x1, y1, x2, y2, r]) => Math.hypot(x2 - x1, y2 - y1) * 2 * r + Math.PI * r * r);
+  const total = area.reduce((a, b) => a + b, 0);
+  function samplePerson() {
+    let k = Math.random() * total, i = 0;
+    while (k > area[i]) k -= area[i++];
+    const [x1, y1, x2, y2, r] = SEG[i];
+    const u = Math.random(), a = Math.random() * 6.283, d = Math.sqrt(Math.random()) * r * .92;
+    return [lerp(x1, x2, u) + Math.cos(a) * d, lerp(y1, y2, u) + Math.sin(a) * d];
+  }
+  // Body pose: centre (cx, cy), angle in degrees. Local centre of the person is (0,-75).
+  const pose = (cx, cy, a) => ({ cx, cy, a });
+  function place([x, y], p) {
+    const r = p.a * Math.PI / 180, yy = y + 75;
+    return [p.cx + x * Math.cos(r) - yy * Math.sin(r), p.cy + x * Math.sin(r) + yy * Math.cos(r)];
+  }
+  const poseAttr = (p, s = 1) => `translate(${p.cx} ${p.cy}) rotate(${p.a}) scale(${s}) translate(0 75)`;
+  const LYING = pose(200, 893, -90), UNDER = pose(200, 830, 0), RISEN = pose(200, 482, 0);
+
+  // ---------- dust particles ----------
+  const N = 340, dust = [];
+  for (let i = 0; i < N; i++) {
+    const frag = Math.random() < .22;
+    const el = document.createElementNS(NS, frag ? 'line' : 'circle');
+    const wide = Math.random() < .3;
+    const p = {
+      el, frag,
+      sx: wide ? rand(118, 282) : rand(126, 276) + (Math.random() - .5) * 10,
+      sy: wide ? rand(852, 908) : 908 - Math.abs(rand(-1, 1) * rand(0, 1)) * 26,
+      tgt: samplePerson(), delay: rand(0, 2.2), ph: rand(0, 6.28),
+      r: frag ? rand(.9, 1.5) : rand(.7, 2.2), len: rand(3, 9), ang: rand(0, 3.14),
+    };
+    if (frag) { el.setAttribute('stroke-linecap', 'round'); el.setAttribute('stroke-width', p.r * 1.6); }
+    $('dust').append(el); dust.push(p);
+  }
+
+  // ---------- voice waves ----------
+  const WN = 6, waves = [...Array(WN)].map(() => { const c = document.createElementNS(NS, 'circle'); $('waves').append(c); return c; });
+
+  // ---------- smoothed values ----------
+  const S = { cam: 0, jesus: 0, heaven: 0, moon: 1, dawn: 0, waves: 0, scrim: .7 };
+  const smooth = (k, target, rate, dt) => S[k] += (target - S[k]) * (1 - Math.exp(-dt * rate));
+  const setO = (id, v) => $(id).setAttribute('opacity', v.toFixed(3));
+
+  // ---------- starfield ----------
+  const c = $('sky'), x = c.getContext('2d');
   let W, H, stars;
   const resize = () => {
     W = c.width = innerWidth * devicePixelRatio; H = c.height = innerHeight * devicePixelRatio;
     stars = Array.from({ length: Math.round(W * H / 9000) }, () => ({
-      x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.4 + .2,
-      v: Math.random() * .25 + .05, p: Math.random() * 6.28
-    }));
+      x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.3 + .2, v: Math.random() * .2 + .04, p: Math.random() * 6.28 }));
   };
   resize(); addEventListener('resize', resize);
-  (function draw(t) {
-    x.clearRect(0, 0, W, H);
-    for (const s of stars) {
-      if (!reduce) { s.y -= s.v * devicePixelRatio; if (s.y < -2) { s.y = H + 2; s.x = Math.random() * W; } }
-      x.globalAlpha = .45 + .45 * Math.sin(t / 900 + s.p);
-      x.fillStyle = '#fff';
-      x.beginPath(); x.arc(s.x, s.y, s.r * devicePixelRatio, 0, 6.283); x.fill();
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = reduce ? 10 : Math.min(.1, (now - last) / 1000); last = now;
+    const dur = +scenes[idx].dataset.dur;
+    let t = sceneTime(now);
+    if (dur) { bars[idx].firstChild.style.width = Math.min(100, t * 1000 / dur * 100) + '%'; if (t * 1000 >= dur && !paused) show(idx + 1); }
+    else bars[idx].firstChild.style.width = '100%';
+    if (reduce) t = 60;
+    const s = idx;
+
+    // camera (top of the 700-tall view, in world units)
+    let cam = 0;
+    if (s === 2) cam = 40;
+    if (s === 3) cam = 20;
+    if (s >= 4 && s <= 6) cam = 420;
+    if (s === 7) cam = t < 1.4 ? 420 : 150;
+    if (s >= 8) cam = 150;
+    smooth('cam', cam, s === 7 ? 1.3 : 1.8, dt);
+    const vw = 700 * innerWidth / innerHeight;
+    $('world').setAttribute('viewBox', `${200 - vw / 2} ${S.cam.toFixed(2)} ${vw} 700`);
+
+    // sky pieces
+    smooth('jesus', s <= 1 ? 1 : 0, 2, dt); setO('jesus', S.jesus);
+    smooth('heaven', s >= 3 && s <= 7 ? 1 : s >= 8 ? .55 : 0, 1.6, dt);
+    const flick = s === 3 || s === 5 ? .9 + .1 * Math.sin(now / 180) : 1;
+    setO('heaven', S.heaven * flick);
+    smooth('moon', s <= 2 ? 1 : 0, 1.5, dt); setO('moon', S.moon);
+    smooth('dawn', s >= 7 ? 1 : 0, s === 7 ? .7 : 1.5, dt); setO('dawn', S.dawn);
+    smooth('scrim', s >= 4 && s <= 6 ? .95 : s === 3 ? .45 : .75, 2, dt); document.body.style.setProperty('--scrim', S.scrim.toFixed(3));
+
+    // voice waves
+    const waveOn = s === 1 || s === 3 || s === 5;
+    smooth('waves', waveOn ? 1 : 0, 3, dt);
+    const src = s <= 1 ? [200, 432] : [200, -40];
+    const maxR = s <= 1 ? 420 : 1100, speed = s <= 1 ? 110 : 240, gap = maxR / WN;
+    const radii = [];
+    waves.forEach((cEl, i) => {
+      const r = (t * speed + i * gap) % maxR; radii.push(r);
+      cEl.setAttribute('cx', src[0]); cEl.setAttribute('cy', src[1]); cEl.setAttribute('r', r.toFixed(1));
+      cEl.setAttribute('opacity', ((1 - r / maxR) * .8 * S.waves * clamp(r / 30)).toFixed(3));
+    });
+
+    // dust + body
+    const conv = s === 6 ? t : s > 6 ? 99 : 0;
+    let bodyO = 0, bodyPose = LYING;
+    if (s === 6) bodyO = prog(t, 4.2, 6);
+    if (s >= 7) {
+      bodyO = 1;
+      const rot = s === 7 ? prog(t, .2, 1.6) : 1, up = s === 7 ? prog(t, 1.4, 4.4) : 1;
+      bodyPose = pose(200, lerp(lerp(LYING.cy, UNDER.cy, rot), RISEN.cy, up), lerp(-90, 0, rot));
     }
-    requestAnimationFrame(draw);
-  })(0);
+    $('body').setAttribute('opacity', bodyO.toFixed(3));
+    $('body').firstElementChild.setAttribute('transform', poseAttr(bodyPose));
+    const burst = s === 7 ? Math.sin(Math.PI * clamp((t - 3) / 2.2)) : 0;
+    setO('burst', burst);
+
+    const showDust = s >= 4 && s <= 6;
+    for (const p of dust) {
+      const k = prog(conv, .6 + p.delay, 2.8 + p.delay);
+      const [tx, ty] = place(p.tgt, LYING);
+      const arc = Math.sin(Math.PI * k) * -18;
+      const px = lerp(p.sx, tx, k), py = lerp(p.sy, ty, k) + arc;
+      // shimmer when a wave passes over this speck
+      let hit = 0;
+      if (s === 5 && S.waves > .2) {
+        const d = Math.hypot(px - src[0], py - src[1]);
+        for (const r of radii) hit = Math.max(hit, Math.exp(-(((r - d) / 34) ** 2)));
+      }
+      const base = s === 4 ? .28 : s === 5 ? .32 + .25 * clamp(t / 5) : .35;
+      let o = showDust ? Math.min(1, base + hit * .7 + k * .6) : 0;
+      if (s === 6) o *= 1 - prog(t, 5.2, 7.2) * .9;
+      const glow = Math.max(hit, k);
+      const col = glow > .5 ? '#ffffff' : glow > .15 ? '#ffd2c2' : '#b9bcc4';
+      if (p.frag) {
+        const a = lerp(p.ang, 0, k), L = lerp(p.len, .1, k) / 2;
+        p.el.setAttribute('x1', (px - Math.cos(a) * L).toFixed(1)); p.el.setAttribute('y1', (py - Math.sin(a) * L).toFixed(1));
+        p.el.setAttribute('x2', (px + Math.cos(a) * L).toFixed(1)); p.el.setAttribute('y2', (py + Math.sin(a) * L).toFixed(1));
+        p.el.setAttribute('stroke', col);
+      } else {
+        p.el.setAttribute('cx', px.toFixed(1)); p.el.setAttribute('cy', (py + (k < 1 && !reduce ? Math.sin(now / 700 + p.ph) * .6 : 0)).toFixed(1));
+        p.el.setAttribute('r', (p.r * (1 + hit * .6)).toFixed(2)); p.el.setAttribute('fill', col);
+      }
+      p.el.setAttribute('opacity', o.toFixed(3));
+    }
+
+    // others rising from their graves
+    const rr = s === 7 ? prog(t, 1.8, 5) : s > 7 ? 1 : 0;
+    const r1 = $('r1'), r2 = $('r2');
+    r1.setAttribute('transform', poseAttr(pose(60, lerp(700, 505, rr), 0), .68));
+    r2.setAttribute('transform', poseAttr(pose(337, lerp(700, 507, rr), 0), .66));
+    r1.setAttribute('opacity', (rr * .85).toFixed(3)); r2.setAttribute('opacity', (rr * .85).toFixed(3));
+    const fr = s === 7 ? prog(t, 2.6, 5.6) : s > 7 ? 1 : 0;
+    $('farRisers').setAttribute('opacity', fr.toFixed(3));
+    $('farRisers').setAttribute('transform', `translate(0 ${lerp(30, 0, fr).toFixed(1)})`);
+
+    // stars
+    x.clearRect(0, 0, W, H);
+    for (const st of stars) {
+      if (!reduce) { st.y -= st.v * devicePixelRatio; if (st.y < -2) { st.y = H + 2; st.x = Math.random() * W; } }
+      x.globalAlpha = (.4 + .4 * Math.sin(now / 900 + st.p)) * (1 - S.dawn * .5);
+      x.fillStyle = '#fff'; x.beginPath(); x.arc(st.x, st.y, st.r * devicePixelRatio, 0, 6.283); x.fill();
+    }
+    requestAnimationFrame(frame);
+  }
+
+  show(+qs.get('s') || 0);
+  if (qs.has('t')) { elapsed = +qs.get('t') * 1000; }
+  if (qs.has('hold')) pause();
+  requestAnimationFrame(frame);
 })();
 </script>
 </body>
