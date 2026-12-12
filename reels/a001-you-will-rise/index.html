@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>You will rise from the dead</title>
+<meta name="claude:search" content="A short, story-style animated reel that walks through Bible verses on the resurrection of all people, the righteous and the wicked. Viewers tap through scenes on a starry night sky that turns to dawn, ending with an invitation. Similar to Instagram stories or a scripture slideshow.">
+<meta name="description" content="You will rise from the dead. Are you ready for the next life? What the Bible says about the resurrection of everyone.">
+<meta name="theme-color" content="#08090a">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #f7f8f8;
+    --muted: #8a8f98;
+    --gold: #ff5c5f;   /* accent (red) */
+    --ember: #ff4d4f;
+    --night: #08090a;
+    --line: rgba(255,255,255,.09);
+    --serif: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--night); color: var(--ink); overflow: hidden; }
+  body { font-family: var(--sans); -webkit-tap-highlight-color: transparent; user-select: none; }
+
+  #sky { position: fixed; inset: 0; width: 100%; height: 100%; }
+  .glow {
+    position: fixed; left: 50%; bottom: -40vh; width: 160vmax; height: 80vh;
+    transform: translateX(-50%);
+    background: radial-gradient(ellipse at 50% 100%, rgba(255,77,79,.5), rgba(255,138,92,.16) 40%, transparent 70%);
+    opacity: var(--dawn, 0); transition: opacity 2.4s ease, bottom 2.4s ease;
+    pointer-events: none;
+  }
+  body.dawn .glow { bottom: -10vh; }
+  body.judgement .glow {
+    background: radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.22), rgba(255,77,79,.10) 45%, transparent 70%);
+    top: -30vh; bottom: auto;
+  }
+
+  .grid { position: fixed; inset: 0; pointer-events: none;
+    background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 44px 44px; -webkit-mask-image: radial-gradient(70% 55% at 50% 0%, #000, transparent 75%); mask-image: radial-gradient(70% 55% at 50% 0%, #000, transparent 75%); }
+  .stage { position: fixed; inset: 0; display: flex; justify-content: center; }
+  .frame {
+    position: relative; width: 100%; max-width: 480px; height: 100%;
+    display: flex; flex-direction: column;
+    padding: max(18px, env(safe-area-inset-top)) 22px max(22px, env(safe-area-inset-bottom));
+  }
+
+  .bars { display: flex; gap: 4px; z-index: 3; }
+  .bar { flex: 1; height: 3px; border-radius: 3px; background: rgba(255,255,255,.22); overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--ink); }
+  .bar.done i { width: 100%; }
+
+  .scenes { position: relative; flex: 1; }
+  .scene {
+    position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center;
+    gap: 18px; opacity: 0; visibility: hidden; transition: opacity .7s ease, visibility 0s linear .7s;
+  }
+  .scene.on { opacity: 1; visibility: visible; transition: opacity .7s ease; }
+
+  .kicker { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 99px;
+    border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.04); font-size: 13px; font-weight: 500; color: #d0d3d9; }
+  .kicker::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+  h1, h2 { font-family: var(--serif); font-weight: 600; line-height: 1.1; letter-spacing: -.025em;
+    color: var(--ink); }
+  h1 em, h2 em { font-style: normal; color: var(--gold); }
+  h1 { font-size: clamp(36px, 10.5vw, 52px); }
+  h2 { font-size: clamp(28px, 8vw, 40px); }
+  .big { font-size: clamp(44px, 13vw, 64px); }
+  p.lead { font-size: 19px; line-height: 1.5; color: var(--muted); }
+  em.gold { font-style: normal; color: var(--gold); }
+  em.ember { font-style: normal; color: var(--ember); }
+
+  blockquote {
+    font-family: var(--serif); font-size: clamp(19px, 5.2vw, 23px); line-height: 1.5; letter-spacing: -.01em;
+    border: 1px solid var(--line); border-radius: 14px; padding: 18px 18px; background: rgba(255,255,255,.03);
+  }
+  cite { display: block; margin-top: 10px; font-family: var(--sans); font-style: normal;
+         font-size: 13px; font-weight: 500; color: var(--gold); }
+
+  /* word-by-word reveal */
+  .w { display: inline-block; opacity: 0; transform: translateY(14px); filter: blur(4px); }
+  .scene.on .w { animation: rise .8s cubic-bezier(.2,.7,.2,1) forwards; animation-delay: calc(var(--i) * 70ms + 250ms); }
+  .fade { opacity: 0; }
+  .scene.on .fade { animation: rise 1s ease forwards; animation-delay: var(--d, 1.2s); }
+  @keyframes rise { to { opacity: 1; transform: none; filter: none; } }
+
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .door { border: 1px solid var(--line); background: rgba(255,255,255,.03); border-radius: 14px; padding: 18px 14px; text-align: center; }
+  .door b { display: block; font-family: var(--serif); font-size: 22px; margin-bottom: 6px; }
+  .door span { font-size: 14px; color: var(--muted); line-height: 1.4; }
+  .door.life { border-color: rgba(255,255,255,.45); box-shadow: 0 0 40px rgba(255,255,255,.12) inset; }
+  .door.life b { color: #fff; }
+  .door.death { border-color: rgba(255,77,79,.45); }
+  .door.death b { color: var(--ember); }
+
+  .book {
+    align-self: center; width: 120px; height: 84px; position: relative; perspective: 400px; margin-bottom: 6px;
+  }
+  .book::before, .book::after {
+    content: ""; position: absolute; top: 0; width: 50%; height: 100%;
+    background: linear-gradient(#f7f8f8, #c9cbd2); border-radius: 3px;
+  }
+  .book::before { left: 0; transform-origin: right; }
+  .book::after { right: 0; transform-origin: left; }
+  .scene.on .book::before { animation: openL 1.4s ease forwards .3s; transform: rotateY(-80deg); }
+  .scene.on .book::after { animation: openR 1.4s ease forwards .3s; transform: rotateY(80deg); }
+  @keyframes openL { to { transform: rotateY(-8deg); } }
+  @keyframes openR { to { transform: rotateY(8deg); } }
+
+  .actions { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+  .btn {
+    display: block; text-align: center; padding: 15px 18px; border-radius: 999px; font-size: 16px; font-weight: 600;
+    text-decoration: none; color: #fff; background: linear-gradient(135deg, #ff4d4f, #ff6a4d); border: 0; box-shadow: 0 0 24px rgba(255,77,79,.35); cursor: pointer; font-family: inherit;
+  }
+  .btn.ghost { background: rgba(255,255,255,.04); color: var(--ink); border: 1px solid rgba(255,255,255,.14); box-shadow: none; }
+
+  .hint {
+    position: absolute; bottom: 0; left: 0; right: 0; text-align: center; font-size: 12px; color: rgba(255,255,255,.4);
+    letter-spacing: .1em; transition: opacity .6s;
+  }
+  .tap { position: absolute; top: 40px; bottom: 0; z-index: 2; }
+  .tap.prev { left: 0; width: 30%; }
+  .tap.next { right: 0; width: 70%; }
+  .scene.final.on ~ .tap, .final-mode .tap { display: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .w, .fade { animation: none !important; opacity: 1; transform: none; filter: none; }
+    .scene { transition: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="glow" aria-hidden="true"></div>
+<div class="grid" aria-hidden="true"></div>
+
+<main class="stage">
+  <div class="frame">
+    <div class="bars" id="bars"></div>
+
+    <div class="scenes" id="scenes">
+
+      <section class="scene" data-dur="5200" data-mood="night">
+        <div class="kicker">This is certain</div>
+        <h1 class="words">You will rise from the dead.</h1>
+        <h2 class="fade" style="--d:1.6s; color: var(--gold)">Are you ready for the next life?</h2>
+      </section>
+
+      <section class="scene" data-dur="6500" data-mood="night">
+        <h2 class="words">Not just Jesus. Not just “good people.”</h2>
+        <p class="lead fade" style="--d:1.4s">The Bible says <em class="gold">every person who has ever lived</em> will be raised. Including you.</p>
+      </section>
+
+      <section class="scene" data-dur="9500" data-mood="night">
+        <blockquote class="fade" style="--d:.3s">
+          “The hour is coming, in the which all that are in the graves shall hear his voice, and shall come forth; they that have done good, unto the resurrection of life; and they that have done evil, unto the resurrection of damnation.”
+          <cite>Jesus · John 5:28-29</cite>
+        </blockquote>
+      </section>
+
+      <section class="scene" data-dur="9000" data-mood="night">
+        <blockquote class="fade" style="--d:.3s">
+          “And many of them that sleep in the dust of the earth shall awake, some to everlasting life, and some to shame and everlasting contempt.”
+          <cite>Daniel 12:2</cite>
+        </blockquote>
+        <p class="lead fade" style="--d:2.2s">Paul said the same: “there shall be a resurrection of the dead, <em class="gold">both of the just and unjust</em>.” <span style="white-space:nowrap">(Acts 24:15)</span></p>
+      </section>
+
+      <section class="scene" data-dur="6500" data-mood="night">
+        <h2 class="words">Everyone rises. But not everyone rises to the same place.</h2>
+        <div class="split fade" style="--d:1.8s">
+          <div class="door life"><b>Life</b><span>with God, forever</span></div>
+          <div class="door death"><b>Judgement</b><span>apart from God, forever</span></div>
+        </div>
+      </section>
+
+      <section class="scene" data-dur="10000" data-mood="dawn">
+        <div class="kicker">The first resurrection</div>
+        <blockquote class="fade" style="--d:.4s">
+          “Blessed and holy is he that hath part in the first resurrection: on such the second death hath no power, but they shall be priests of God and of Christ, and shall reign with him a thousand years.”
+          <cite>Revelation 20:6</cite>
+        </blockquote>
+        <p class="lead fade" style="--d:2.6s">Those who belong to Christ are raised to life and reign with him. “But the rest of the dead lived not again until the thousand years were finished.” <span style="white-space:nowrap">(Rev 20:5)</span></p>
+      </section>
+
+      <section class="scene" data-dur="10500" data-mood="judgement">
+        <div class="kicker">The great white throne</div>
+        <div class="book" aria-hidden="true"></div>
+        <blockquote class="fade" style="--d:.8s">
+          “And I saw the dead, small and great, stand before God; and the books were opened: and another book was opened, which is the book of life: and the dead were judged … according to their works.”
+          <cite>Revelation 20:12</cite>
+        </blockquote>
+      </section>
+
+      <section class="scene" data-dur="7000" data-mood="judgement">
+        <blockquote class="fade" style="--d:.3s">
+          “And whosoever was not found written in the book of life was cast into the lake of fire.”
+          <cite>Revelation 20:15</cite>
+        </blockquote>
+        <p class="lead fade" style="--d:1.8s">This is <em class="ember">the second death</em>. And no one is good enough to escape it on their own works.</p>
+      </section>
+
+      <section class="scene" data-dur="6000" data-mood="night">
+        <h2 class="big words">The question is not <em>if</em> you will rise.</h2>
+        <h2 class="fade" style="--d:2.2s; color: var(--gold)">It is <em>to what.</em></h2>
+      </section>
+
+      <section class="scene" data-dur="9000" data-mood="dawn">
+        <blockquote class="fade" style="--d:.3s">
+          “I am the resurrection, and the life: he that believeth in me, though he were dead, yet shall he live.”
+          <cite>Jesus · John 11:25</cite>
+        </blockquote>
+        <p class="lead fade" style="--d:2.2s">Jesus died for your sins and rose again. Whoever trusts in him has their name written in the book of life.</p>
+      </section>
+
+      <section class="scene final" data-dur="0" data-mood="dawn">
+        <div class="kicker">Your next step</div>
+        <h2 class="words">Rise to life. Come and hear more.</h2>
+        <p class="lead fade" style="--d:1.2s">We would love to pray with you and open the Bible together.</p>
+        <div class="actions fade" style="--d:1.8s">
+          <!-- Replace with the church's real contact link (WhatsApp, phone, or website). -->
+          <a class="btn" href="#" id="contact">Talk to someone</a>
+          <button class="btn ghost" id="replay" type="button">Watch again</button>
+        </div>
+      </section>
+
+    </div>
+
+    <div class="tap prev" id="tapPrev" aria-label="Previous"></div>
+    <div class="tap next" id="tapNext" aria-label="Next"></div>
+    <div class="hint" id="hint">Tap to continue · hold to pause</div>
+  </div>
+</main>
+
+<script>
+(() => {
+  const scenes = [...document.querySelectorAll('.scene')];
+  const barsEl = document.getElementById('bars');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Split .words headings into animated spans, keeping inline tags intact.
+  document.querySelectorAll('.words').forEach(el => {
+    let i = 0;
+    const walk = node => {
+      [...node.childNodes].forEach(n => {
+        if (n.nodeType === 3) {
+          const frag = document.createDocumentFragment();
+          n.textContent.split(/(\s+)/).forEach(part => {
+            if (!part) return;
+            if (/^\s+$/.test(part)) { frag.append(part); return; }
+            const s = document.createElement('span');
+            s.className = 'w'; s.style.setProperty('--i', i++); s.textContent = part;
+            frag.append(s);
+          });
+          n.replaceWith(frag);
+        } else if (n.nodeType === 1) walk(n);
+      });
+    };
+    walk(el);
+  });
+
+  const bars = scenes.map(() => {
+    const b = document.createElement('div'); b.className = 'bar';
+    const i = document.createElement('i'); b.append(i); barsEl.append(b); return b;
+  });
+
+  let idx = -1, start = 0, elapsed = 0, paused = false;
+
+  function show(n) {
+    n = Math.max(0, Math.min(scenes.length - 1, n));
+    scenes.forEach((s, k) => s.classList.toggle('on', k === n));
+    bars.forEach((b, k) => { b.classList.toggle('done', k < n); b.firstChild.style.width = k < n ? '100%' : '0'; });
+    const mood = scenes[n].dataset.mood;
+    document.body.classList.toggle('dawn', mood === 'dawn');
+    document.body.classList.toggle('judgement', mood === 'judgement');
+    document.body.style.setProperty('--dawn', mood === 'night' ? 0 : 1);
+    document.body.classList.toggle('final-mode', scenes[n].classList.contains('final'));
+    document.getElementById('hint').style.opacity = n === 0 ? 1 : 0;
+    idx = n; elapsed = 0; start = performance.now();
+  }
+
+  function tick(now) {
+    const dur = +scenes[idx].dataset.dur;
+    if (!paused && dur) {
+      const t = elapsed + (now - start);
+      bars[idx].firstChild.style.width = Math.min(100, t / dur * 100) + '%';
+      if (t >= dur) show(idx + 1);
+    } else if (!dur) bars[idx].firstChild.style.width = '100%';
+    requestAnimationFrame(tick);
+  }
+
+  const pause = () => { if (!paused) { paused = true; elapsed += performance.now() - start; } };
+  const resume = () => { if (paused) { paused = false; start = performance.now(); } };
+
+  let pressT = 0;
+  [['tapNext', 1], ['tapPrev', -1]].forEach(([id, dir]) => {
+    const el = document.getElementById(id);
+    el.addEventListener('pointerdown', () => { pressT = performance.now(); pause(); });
+    el.addEventListener('pointerup', () => {
+      const held = performance.now() - pressT > 300;
+      resume();
+      if (!held) show(idx + dir);
+    });
+    el.addEventListener('pointerleave', resume);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') show(idx + 1);
+    if (e.key === 'ArrowLeft') show(idx - 1);
+  });
+  document.addEventListener('visibilitychange', () => document.hidden ? pause() : resume());
+  document.getElementById('replay').addEventListener('click', () => show(0));
+
+  show(0);
+  requestAnimationFrame(tick);
+
+  // Starfield with slow upward drift ("rising").
+  const c = document.getElementById('sky'), x = c.getContext('2d');
+  let W, H, stars;
+  const resize = () => {
+    W = c.width = innerWidth * devicePixelRatio; H = c.height = innerHeight * devicePixelRatio;
+    stars = Array.from({ length: Math.round(W * H / 9000) }, () => ({
+      x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.4 + .2,
+      v: Math.random() * .25 + .05, p: Math.random() * 6.28
+    }));
+  };
+  resize(); addEventListener('resize', resize);
+  (function draw(t) {
+    x.clearRect(0, 0, W, H);
+    for (const s of stars) {
+      if (!reduce) { s.y -= s.v * devicePixelRatio; if (s.y < -2) { s.y = H + 2; s.x = Math.random() * W; } }
+      x.globalAlpha = .45 + .45 * Math.sin(t / 900 + s.p);
+      x.fillStyle = '#fff';
+      x.beginPath(); x.arc(s.x, s.y, s.r * devicePixelRatio, 0, 6.283); x.fill();
+    }
+    requestAnimationFrame(draw);
+  })(0);
+})();
+</script>
+</body>
+</html>

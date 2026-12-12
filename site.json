@@ -1,0 +1,5 @@
+{
+  "baseUrl": "https://reals.goupperroom.com",
+  "reelPath": "/reals/{slug}/",
+  "church": "Vellore Church"
+}
