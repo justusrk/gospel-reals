@@ -45,3 +45,24 @@ Check: `dig reals.goupperroom.com +short` should show `justusrk.github.io.` then
 ### 6. HTTPS
 Back in Settings → Pages: when the DNS check shows green, tick **Enforce HTTPS**.
 The certificate can take from a few minutes up to 24 hours. Then test the QR on a phone.
+
+## Analytics: how many people open each Reel
+
+Reels count visits with [GoatCounter](https://www.goatcounter.com): free for non-commercial use,
+no cookies, no personal data, so no consent banner is needed. The dashboard shows visits per day
+for each page, so `/reals/you-will-rise/` tells you how many times that card's QR was opened,
+plus rough country, device and browser.
+
+Setup (once):
+1. Sign up at https://www.goatcounter.com/signup and pick a code, e.g. `gospel-reals`.
+   Your dashboard will be `https://<code>.goatcounter.com`.
+2. Put the code in `site.json`: `"goatcounter": "gospel-reals"` and push to `main`.
+   The publish workflow adds the counter script to every reel, the home page and the 404 page.
+3. Scan a card, then check the dashboard (visits show up within a minute).
+
+Notes:
+- With `"goatcounter": ""` the site publishes with no analytics.
+- Counts are visits, not unique people; GoatCounter does mark repeat visits from the same
+  browser within a session as one. Ad blockers can hide a small share of visits.
+- In the dashboard Settings, add your own browser to "Ignore IPs" (or visit
+  `https://<code>.goatcounter.com/ignore`) so your testing is not counted.
