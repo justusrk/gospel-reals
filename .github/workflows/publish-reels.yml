@@ -5,7 +5,7 @@ name: Publish reels
 on:
   push:
     branches: [main]
-    paths: ["reels/**", "site.json", "tools/build_site.py", ".github/workflows/publish-reels.yml"]
+    paths: ["reels/**", "shared/**", "site.json", "tools/build_site.py", ".github/workflows/publish-reels.yml"]
   workflow_dispatch:
 
 permissions:
