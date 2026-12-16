@@ -1,5 +1,8 @@
 {
   "baseUrl": "https://reals.goupperroom.com",
   "reelPath": "/reals/{slug}/",
-  "church": "Vellore Church"
+  "church": "Vellore Church",
+  "contact": {
+    "endpoint": "https://script.google.com/macros/s/AKfycbxsPTkjzyz0FI_vw9YETBLLEI53Ce0CT2XAIjEYuBROI3E-sDldAjPXWiwmWadIffxG/exec"
+  }
 }

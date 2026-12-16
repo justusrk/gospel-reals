@@ -13,3 +13,7 @@ Rebuild a card after changing the domain:
 ## Publishing
 
 `python3 tools/build_site.py` builds only the reels into `dist/`. Pushing to `main` publishes them via GitHub Actions to GitHub Pages. Setup steps: `docs/hosting.md`.
+
+## Talk to someone form
+
+The reel's last scene opens a popup for a phone number + message, saved to a Google Sheet. Setup: `docs/contact-form.md`.

@@ -8,6 +8,8 @@ Output:
   dist/.nojekyll          serve files as-is
   dist/index.html, dist/404.html
 Reels with "status": "draft" are skipped unless --include-drafts is given.
+Reel pages with a [data-contact] element get the "Talk to someone" popup (shared/contact.js,
+published as /assets/contact.js). Messages go to site.json "contact.endpoint" (docs/contact-form.md).
 Fails if two reels share a slug, because a printed slug must never change or collide.
 """
 import html
@@ -20,6 +22,25 @@ from urllib.parse import urlparse
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
 SKIP_FILES = {"reel.json", ".DS_Store"}
+
+
+def contact_tag(site, slug):
+    endpoint = ((site.get("contact") or {}).get("endpoint") or "").strip()
+    if endpoint and not endpoint.startswith("https://"):
+        sys.exit("site.json contact.endpoint must start with https://")
+    config = {"endpoint": endpoint, "church": site.get("church", ""), "reel": slug}
+    blob = json.dumps(config).replace("</", "<\\/")
+    return f'<script>window.REEL_CONTACT = {blob};</script>\n<script src="/assets/contact.js" defer></script>\n'
+
+
+def add_contact(html_file, tag):
+    text = html_file.read_text()
+    if "data-contact" not in text:
+        return False
+    if "</head>" not in text:
+        sys.exit(f"{html_file} has no </head> to add the contact form to")
+    html_file.write_text(text.replace("</head>", tag + "</head>", 1))
+    return True
 
 
 def main():
@@ -49,8 +70,15 @@ def main():
             continue
         path = site["reelPath"].replace("{slug}", slug).replace("{code}", reel["code"]).strip("/")
         shutil.copytree(folder, DIST / path, ignore=lambda d, names: [n for n in names if n in SKIP_FILES])
+        for page_file in (DIST / path).rglob("*.html"):
+            add_contact(page_file, contact_tag(site, slug))
         published.append((path, reel))
         print(f"publish {folder.name} -> /{path}/")
+
+    (DIST / "assets").mkdir()
+    shutil.copy(ROOT / "shared" / "contact.js", DIST / "assets" / "contact.js")
+    if not ((site.get("contact") or {}).get("endpoint") or "").strip():
+        print("warning: site.json contact.endpoint is empty, so the Talk to someone form can't send yet")
 
     (DIST / "CNAME").write_text(domain + "\n")
     (DIST / ".nojekyll").write_text("")
