@@ -5,7 +5,7 @@
  * Web app (Execute as: Me, Who has access: Anyone). Put the /exec URL in site.json contact.endpoint.
  */
 const SHEET_NAME = 'Messages';
-const NOTIFY_EMAIL = '';   // e.g. 'pastor@example.org'. Leave empty for no emails.
+const NOTIFY_EMAIL = '';   // One or more addresses, comma-separated, e.g. 'a@example.org, b@example.org'. Empty = no emails.
 
 function doPost(e) {
   const p = (e && e.parameter) || {};

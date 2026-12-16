@@ -15,7 +15,7 @@ The last scene of a reel has a **Talk to someone** button. It opens a popup aski
 
 1. Create a Google Sheet, e.g. **Reels – Talk to someone**.
 2. In the Sheet: **Extensions → Apps Script**. Delete what's there, paste all of
-   `backend/google-sheet.gs`. Optional: set `NOTIFY_EMAIL` to get an email for every message. Save.
+   `backend/google-sheet.gs`. Optional: set `NOTIFY_EMAIL` to get an email for every message (several addresses: separate with commas). Save.
 3. **Deploy → New deployment →** gear icon **→ Web app**.
    - Execute as: **Me**
    - Who has access: **Anyone**
