@@ -6,7 +6,6 @@
  */
 (() => {
   const cfg = window.REEL_CONTACT || {};
-  const church = cfg.church || 'our church';
   const triggers = document.querySelectorAll('[data-contact]');
   if (!triggers.length) return;
 
@@ -56,7 +55,7 @@
       <button class="rc-x" type="button" aria-label="Close">×</button>
       <form class="rc-form" novalidate>
         <h3 id="rc-title">Talk to someone</h3>
-        <p>Leave your number and a message. Someone from ${escapeHtml(church)} will reach out to you.</p>
+        <p>Leave your number and a message. Someone from our team will get in touch with you.</p>
         <label for="rc-phone">Phone or WhatsApp number</label>
         <input id="rc-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 98765 43210" maxlength="25" required>
         <label for="rc-msg">Message</label>
@@ -68,7 +67,7 @@
       <div class="rc-done" hidden>
         <div class="rc-tick">✓</div>
         <h3>Thank you</h3>
-        <p>We received your message. Someone will contact you soon.</p>
+        <p>We received your message. Someone from our team will get in touch with you.</p>
         <button class="rc-send rc-close" type="button">Close</button>
       </div>
     </div>`;
@@ -132,7 +131,4 @@
     }
   });
 
-  function escapeHtml(s) {
-    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  }
 })();
