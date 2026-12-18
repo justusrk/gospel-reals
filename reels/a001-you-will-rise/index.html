@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>You will rise from the dead</title>
-<meta name="claude:search" content="A short, illustrated and animated story reel about the resurrection. Jesus speaks John 5:28-29, the voice of Jesus sounds over a graveyard at night and reaches into the ground, the dust of a buried body comes back together, and the person rises with others into the dawn. Ends with the two resurrections and an invitation. Similar to Instagram stories with animated illustration.">
+
 <meta name="description" content="One day you will hear the voice of Jesus, and you will rise from the dead. Are you ready for the next life?">
 <meta name="theme-color" content="#08090a">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,9 +23,13 @@
   html, body { height: 100%; background: var(--night); color: var(--ink); overflow: hidden; }
   body { font-family: var(--font); -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
 
-  #sky, #world { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
-  .scrim { position: fixed; left: 0; right: 0; top: 0; height: 48vh; pointer-events: none;
-    background: linear-gradient(rgba(8,9,10,.92), rgba(8,9,10,.6) 55%, transparent); opacity: var(--scrim, .7); transition: opacity 1.2s ease; }
+  #film, #sky, .scrim {position:fixed; inset:0; width:100%; height:100%; pointer-events:none}
+  #film {max-width:57.14vh; margin:auto; overflow:hidden}
+  .shot {opacity:0}
+  .shot, #land {transition:opacity .7s ease}
+  .shot.visible {opacity:1}
+  .scrim {background:linear-gradient(#060910ec, #080a11a6 23%,transparent 49%,transparent 80%,#07080bd9)}
+  @media(prefers-reduced-motion:reduce){.shot{transition:none}}
   .veil { position: fixed; inset: 0; pointer-events: none; background: rgba(8,9,10,.85); opacity: 0; transition: opacity 1.4s ease; }
   body.dim .veil { opacity: 1; }
   body.dim-soft .veil { opacity: .7; }
@@ -100,142 +104,128 @@
     .w, .fade { animation: none !important; opacity: 1; transform: none; filter: none; }
     .scene { transition: none; }
   }
+  .intro .lead, .intro cite {color:#fff5eb;text-shadow:0 1px 4px #000,0 1px 12px #000}
+  body:has(.intro.on) .scrim {background:linear-gradient(#060910ed,#080a11b8 31%,transparent 55%,transparent 79%,#07080bd9)}
+  @media(max-height:680px){.intro{gap:8px;padding-top:14px}.intro .lead{font-size:16px}.intro h1{font-size:36px}.intro h2{font-size:28px}}
 </style>
 </head>
 <body>
-<canvas id="sky" aria-hidden="true"></canvas>
-
-<!-- The illustrated world. JS moves the camera (viewBox) and animates the pieces per scene. -->
-<svg id="world" viewBox="0 0 400 700" aria-hidden="true">
-  <defs>
-    <radialGradient id="gHeaven" cx="50%" cy="0%" r="70%">
-      <stop offset="0" stop-color="#fff" stop-opacity=".95"/>
-      <stop offset=".18" stop-color="#ffd2c2" stop-opacity=".55"/>
-      <stop offset=".5" stop-color="#ff6a4d" stop-opacity=".16"/>
-      <stop offset="1" stop-color="#ff4d4f" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="gBeam" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#fff" stop-opacity=".35"/>
-      <stop offset="1" stop-color="#ff8a5c" stop-opacity="0"/>
-    </linearGradient>
-    <radialGradient id="gDawn" cx="50%" cy="100%" r="60%">
-      <stop offset="0" stop-color="#ff8a5c" stop-opacity=".75"/>
-      <stop offset=".4" stop-color="#ff4d4f" stop-opacity=".25"/>
-      <stop offset="1" stop-color="#ff4d4f" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="gHalo">
-      <stop offset="0" stop-color="#fff" stop-opacity=".9"/>
-      <stop offset=".25" stop-color="#ffd9cc" stop-opacity=".45"/>
-      <stop offset=".6" stop-color="#ff5c5f" stop-opacity=".12"/>
-      <stop offset="1" stop-color="#ff4d4f" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="gSoil" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#121315"/>
-      <stop offset=".35" stop-color="#0d0e10"/>
-      <stop offset="1" stop-color="#0a0a0b"/>
-    </linearGradient>
-    <linearGradient id="gStone" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#2a2c31"/>
-      <stop offset="1" stop-color="#17181b"/>
-    </linearGradient>
-    <filter id="fGlow" x="-60%" y="-30%" width="220%" height="160%">
-      <feGaussianBlur stdDeviation="6" result="b"/>
-      <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
-    <!-- A person, feet at 0,0, ~150 tall. Built from rounded strokes so JS can sample the same shape for the dust. -->
-    <g id="person" stroke="#fff" stroke-linecap="round" fill="none">
-      <line x1="0" y1="-139" x2="0" y2="-139" stroke-width="22"/>
-      <line x1="0" y1="-118" x2="0" y2="-74" stroke-width="32"/>
-      <line x1="0" y1="-74" x2="0" y2="-62" stroke-width="28"/>
-      <line x1="-7" y1="-62" x2="-9" y2="-4" stroke-width="14"/>
-      <line x1="7" y1="-62" x2="9" y2="-4" stroke-width="14"/>
-      <line x1="-17" y1="-113" x2="-23" y2="-68" stroke-width="11"/>
-      <line x1="17" y1="-113" x2="23" y2="-68" stroke-width="11"/>
-    </g>
-  </defs>
-
-  <!-- sky -->
-  <g id="moon" opacity="1">
-    <circle cx="318" cy="150" r="20" fill="#e9e9ea" opacity=".85"/>
-    <circle cx="328" cy="143" r="18" fill="#08090a"/>
+<svg id="film" viewBox="0 0 400 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+ <defs>
+  <linearGradient id="skyline" x2="0" y2="1"><stop stop-color="#080e20"/><stop offset=".42" stop-color="#202942"/><stop offset=".7" stop-color="#cb5145"/><stop offset=".85" stop-color="#ffb25e"/><stop offset="1" stop-color="#291c32"/></linearGradient>
+  <linearGradient id="metal"><stop stop-color="#743932"/><stop offset=".24" stop-color="#ffc268"/><stop offset=".38" stop-color="#fff0ad"/><stop offset=".5" stop-color="#b66336"/><stop offset=".92" stop-color="#562839"/><stop offset="1" stop-color="#ffbc62"/></linearGradient>
+  <linearGradient id="sunlight" x2="0" y2="1"><stop stop-color="#ff6347"/><stop offset="1" stop-color="#ffdf86"/></linearGradient>
+  <radialGradient id="flare"><stop stop-color="#fff8bd"/><stop offset="1" stop-color="#ffb040" stop-opacity="0"/></radialGradient>
+  <path id="ridge" d="M-90 536L44 404 72 434 109 418 205 503 310 397 352 428 485 354V720H-90Z"/>
+  <g id="terrain">
+   <use href="#ridge" fill="#673448"/>
+   <path fill="#ad4945" d="M44 404L0 501 36 464 24 496 72 434M310 397L253 492 287 461 280 480 352 428"/>
+   <use href="#ridge" transform="translate(400 68) scale(-1 1)" fill="#29243b"/>
+   <path fill="#101527" d="M-20 489L69 542 129 556 229 592 408 501V705H-20Z"/>
   </g>
-  <g id="heaven" opacity="0">
-    <polygon points="160,-120 240,-120 420,560 -20,560" fill="url(#gBeam)" opacity=".5"/>
-    <ellipse cx="200" cy="-40" rx="420" ry="300" fill="url(#gHeaven)"/>
+  <g id="cap">
+   <rect x="-99" width="198" height="17" rx="7" fill="url(#metal)" stroke="#21182a" stroke-width="3"/>
+   <path stroke="#ffdc88" d="M-94 5H94M-86 21H86" stroke-width="2"/>
+   <path d="M-84 13H84" stroke="#4c2531" stroke-width="5" stroke-dasharray="2 6"/>
   </g>
-  <ellipse id="dawn" cx="200" cy="560" rx="700" ry="260" fill="url(#gDawn)" opacity="0"/>
-
-  <!-- far risers come up from behind the back hill -->
-  <g id="farRisers" opacity="0">
-    <use href="#person" transform="translate(150 520) scale(.32)" opacity=".7"/>
-    <use href="#person" transform="translate(262 516) scale(.3)" opacity=".7"/>
-    <use href="#person" transform="translate(-40 525) scale(.3)" opacity=".6"/>
-    <use href="#person" transform="translate(450 522) scale(.3)" opacity=".6"/>
+  <g id="pillar" fill="url(#metal)">
+   <path d="M-6 0H6L4 107 8 121 4 139 6 249H-6L-4 139 -8 121 -4 107Z"/>
+   <circle cy="17" r="10"/><circle cy="232" r="10"/><circle cy="121" r="9"/>
   </g>
-
-  <!-- back hills + distant stones -->
-  <path d="M-800 560 L-800 520 C-600 480 -420 510 -260 495 C-100 480 40 525 120 512 C200 498 250 470 320 488 C420 512 520 480 640 498 C800 520 1000 490 1200 505 L1200 560 Z" fill="#0d0e10"/>
-  <g fill="#1b1c20">
-    <rect x="70" y="502" width="9" height="14" rx="4"/>
-    <rect x="232" y="486" width="8" height="13" rx="4"/>
-    <rect x="372" y="496" width="9" height="14" rx="4"/>
-    <rect x="-90" y="500" width="9" height="14" rx="4"/>
-    <rect x="520" y="490" width="9" height="14" rx="4"/>
+  <g id="palace">
+   <path fill="#642837" d="M-60 0V-61H60V0Z"/>
+   <path stroke="#ffb95d" stroke-width="25" stroke-dasharray="6 8" d="M-52-29H56"/>
+   <path fill="#14182a" stroke="#feab54" stroke-width="2" d="M-97-73Q-68-48-10-90L0-107 10-90Q68-48 97-73L76-51H-76Z"/>
+   <path fill="#231a2c" d="M-77-50H77V-41H-77ZM-82-9H82V1H-82Z"/>
   </g>
-
-  <!-- Jesus on the hill -->
-  <g id="jesus" transform="translate(200 528)" opacity="0">
-    <circle cx="0" cy="-70" r="120" fill="url(#gHalo)"/>
-    <g fill="#08090a" stroke="rgba(255,255,255,.35)" stroke-width="1">
-      <circle cx="0" cy="-99" r="9"/>
-      <path d="M-6 -89 C-13 -87 -17 -82 -19 -73 L-44 -55 C-47 -52 -46 -48 -42 -49 L-21 -59 L-27 0 L27 0 L21 -59 L42 -49 C46 -48 47 -52 44 -55 L19 -73 C17 -82 13 -87 6 -89 Z"/>
-    </g>
+  <path id="cross" fill="#121527" stroke="#662f36" stroke-width="2" d="M-6 0L-8-124H-53V-140H-7V-175H7V-140H52V-124H7L6 0Z"/>
+  <g id="pilgrim">
+   <path fill="#101425" d="M-12-115Q-23-149 1-150Q22-149 12-116L10-109Q35-105 37-88L49 0H-48L-38-88Q-36-105-11-109Z"/>
+   <path fill="currentColor" d="M-15-131Q-12-154 7-147Q21-143 17-118L28-101 37-89 47 0H-45L-36-89 -21-106Z"/>
+   <path fill="#111629" opacity=".76" d="M-12-136Q-2-149 9-141Q-2-139-3-126L-16-99 2-115 -6-95 22-106 4-86 -18-78 -33-51 -40 0H-46L-36-87 -21-104ZM12-94L29-63 34 0H24L21-60Z"/>
+   <path fill="none" stroke="#ffce81" stroke-width="2" d="M-9-145Q13-156 17-126L21-111 35-93M-26-80Q-4-85 12-105"/>
   </g>
-  <path d="M120 560 C150 528 250 528 280 560 Z" fill="#0f1012"/>
-
-  <!-- ground and soil cross-section -->
-  <path d="M-800 560 C-500 552 -200 566 0 559 C150 554 260 564 400 558 C600 552 900 566 1200 560 L1200 1300 L-800 1300 Z" fill="url(#gSoil)"/>
-  <path d="M-800 560 C-500 552 -200 566 0 559 C150 554 260 564 400 558 C600 552 900 566 1200 560" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="1"/>
-  <g fill="none" stroke="rgba(255,255,255,.045)" stroke-width="1">
-    <path d="M-800 650 C-400 640 -100 664 200 648 C500 634 800 660 1200 646"/>
-    <path d="M-800 760 C-450 772 -150 748 200 764 C520 778 860 752 1200 766"/>
-    <path d="M-800 980 C-420 968 -120 994 200 978 C520 964 880 990 1200 976"/>
-    <path d="M-800 1100 C-420 1112 -120 1090 200 1104 C520 1116 880 1094 1200 1106"/>
+ </defs>
+ <g id="land">
+  <rect width="400" height="700" fill="url(#skyline)"/>
+  <circle id="sun" cx="200" cy="440" r="119" fill="url(#sunlight)"/>
+  <g id="clouds" fill="#ff9969" opacity=".55">
+   <path d="M-100 344Q-17 299 41 343Q81 332 100 354L172 363H-100ZM270 410L333 393Q346 368 394 377L500 339V410Z"/>
+   <path d="M-30 376H117L29 382ZM286 321L484 299V321Z"/>
   </g>
-  <g fill="rgba(255,255,255,.05)">
-    <ellipse cx="40" cy="700" rx="6" ry="3"/><ellipse cx="330" cy="690" rx="5" ry="3"/>
-    <ellipse cx="90" cy="820" rx="4" ry="2.5"/><ellipse cx="350" cy="840" rx="7" ry="3.5"/>
-    <ellipse cx="300" cy="1010" rx="6" ry="3"/><ellipse cx="60" cy="1040" rx="5" ry="3"/>
-    <ellipse cx="180" cy="720" rx="3" ry="2"/><ellipse cx="250" cy="1060" rx="4" ry="2"/>
+  <use href="#terrain"/>
+ </g>
+ <g class="shot" transform="translate(200 440)">
+  <path fill="#101323" d="M-240 200L-139 150 -106 143 95 143 222 174V270H-240Z"/>
+  <use href="#pillar" x="-82" y="-124"/><use href="#pillar" x="82" y="-124"/>
+  <path fill="#141f36" fill-opacity=".83" stroke="#ffdfae" stroke-width="2" d="M-62-122Q-69-65-7-6Q-2 0-7 6Q-69 65-62 122H62Q69 65 7 6Q2 0 7-6Q69-65 62-122Z"/>
+  <path id="above" fill="url(#sunlight)"/><path id="below" fill="#ffbe52"/>
+  <path id="sand" d="M0 0V99" stroke="#ffe6a0" stroke-width="2" stroke-dasharray="4 3"/>
+  <path d="M-53-113Q-56-73-23-36M53 112Q56 73 23 36" fill="none" stroke="#ffefc4" stroke-width="4" stroke-linecap="round"/>
+  <use href="#cap" y="-141"/><use href="#cap" transform="translate(0 141) scale(1 -1)"/>
+ </g>
+ <g class="shot">
+  <use href="#palace" transform="translate(271 472) scale(.61)"/>
+  <use href="#palace" transform="translate(271 528) scale(.84)"/>
+  <use href="#palace" transform="translate(271 601) scale(1.23)"/>
+  <!-- Qin emperor in profile, with a suspended bead curtain -->
+  <path fill="#141629" d="M0 700V533Q12 504 82 478L99 440 142 454 143 493Q218 527 246 700Z"/>
+  <path fill="#d77a48" stroke="#251b29" stroke-width="2" d="M80 402Q102 365 151 389Q163 402 159 415L157 420Q160 428 168 436Q170 440 159 441L159 448 156 451 158 455 155 459Q157 472 143 472L129 469 125 496 85 475Z"/>
+  <path fill="#ffb763" d="M144 393L153 397 158 411 146 407 138 414 151 418 156 426 166 437 155 438 144 429 130 428Z"/>
+  <path fill="#151626" d="M71 469Q75 448 67 425Q57 382 96 374L149 379 153 395Q132 394 125 406L119 434 114 424Q103 409 98 424Q95 438 110 445L97 473Z"/>
+  <path fill="#171523" d="M118 429Q123 452 145 455L155 454Q154 492 127 518Q132 501 125 485Q108 466 118 429ZM131 449Q146 438 157 444L164 450Q149 446 144 449Z"/>
+  <path fill="#261827" d="M131 414Q143 403 157 413L146 412ZM138 420L154 417 150 422 146 423Z"/>
+  <path fill="none" stroke="#884335" stroke-width="2" d="M103 429Q102 420 110 427L108 434M126 460Q144 477 134 493M145 463L143 481"/>
+  <path fill="#111627" stroke="#ecac55" stroke-width="2" d="M72 391L68 358 144 353 150 387Z"/>
+  <path fill="#892f30" stroke="#ffbc62" stroke-width="2" d="M40 354L176 340 199 350 60 365Z"/>
+  <path stroke="#d98a41" stroke-width="4" d="M74 382L149 378"/>
+  <path id="beads" stroke="#ffcf6f" stroke-linecap="round" stroke-width="3" stroke-dasharray="1 5" d="M177 354V416M186 353V415M195 352V414M52 362V439M61 365V442"/>
+  <path fill="#842c37" stroke="#f5a74e" stroke-width="3" d="M51 489L79 459Q176 500 208 589L234 700H197Q161 542 51 489Z"/>
+  <path fill="none" stroke="#d8773f" stroke-width="2" d="M69 478Q179 542 216 700M8 516Q121 567 151 700"/>
+  <g id="embroidery"/>
+ </g>
+ <g class="shot">
+  <use href="#cross" transform="translate(200 500)"/>
+  <use href="#cross" transform="translate(94 529) rotate(-6) scale(.72)"/>
+  <use href="#cross" transform="translate(311 527) rotate(6) scale(.74)"/>
+  <path fill="#19182a" d="M0 545Q180 429 400 540V700H0Z"/>
+  <g id="crowd"/>
+ </g>
+ <g class="shot">
+  <path fill="#312439" d="M-10 371L93 307 205 329 288 400 325 566 0 654Z"/>
+  <path fill="#974339" d="M0 371L93 307 205 329 288 400 210 360 128 346 27 403 79 351Z"/>
+  <path fill="#613342" d="M0 453L120 371 236 379 285 441 268 529 243 422 128 399 34 475Z"/>
+  <path fill="#ffde87" d="M122 554V458A62 62 0 0 1 246 458V554L384 700H61Z"/>
+  <circle id="glory" fill="url(#flare)" cx="188" cy="498" r="206"/>
+  <g id="rock">
+   <circle r="83" fill="#221d31" stroke="#ffb05f" stroke-width="4"/>
+   <circle cx="-9" r="76" fill="#613342"/>
+   <path fill="#372539" d="M-71-42L-18-70 37-58 -26-52 -59-27 -49 20 -19 64 29 56 -20 73 -62 48 -82 8Z"/>
   </g>
-  <!-- grave shafts -->
-  <g fill="rgba(255,255,255,.012)" stroke="rgba(255,255,255,.035)" stroke-dasharray="3 6">
-    <rect x="112" y="562" width="176" height="352" rx="6"/>
-    <rect x="20" y="562" width="80" height="220" rx="6"/>
-    <rect x="300" y="562" width="80" height="220" rx="6"/>
-  </g>
-  <ellipse id="burst" cx="200" cy="560" rx="120" ry="18" fill="url(#gHalo)" opacity="0"/>
-
-  <!-- headstones -->
-  <g>
-    <path d="M100 560 L100 508 C100 488 150 488 150 508 L150 560 Z" fill="url(#gStone)" stroke="rgba(255,255,255,.12)"/>
-    <path d="M125 512 L125 540 M115 521 L135 521" stroke="rgba(255,255,255,.28)" stroke-width="2.5" stroke-linecap="round"/>
-    <path d="M44 560 L44 524 C44 510 76 510 76 524 L76 560 Z" fill="url(#gStone)" stroke="rgba(255,255,255,.1)"/>
-    <path d="M322 560 L322 528 C322 515 352 515 352 528 L352 560 Z" fill="url(#gStone)" stroke="rgba(255,255,255,.1)"/>
-    <path d="M-120 560 L-120 526 C-120 512 -90 512 -90 526 L-90 560 Z" fill="url(#gStone)"/>
-    <path d="M480 560 L480 524 C480 510 512 510 512 524 L512 560 Z" fill="url(#gStone)"/>
-  </g>
-
-  <g id="waves" fill="none" stroke="#ffc2ab" stroke-width="2"></g>
-  <g id="dust"></g>
-
-  <g id="risers">
-    <use id="r1" href="#person" filter="url(#fGlow)" opacity="0"/>
-    <use id="r2" href="#person" filter="url(#fGlow)" opacity="0"/>
-  </g>
-  <g id="body" opacity="0"><use href="#person" filter="url(#fGlow)"/></g>
+ </g>
+ <g class="shot" transform="translate(200 494)">
+  <circle r="154" fill="#ef6240"/><circle r="145" stroke="#ffd08a" fill="none"/>
+  <path fill="#111524" d="M-147 135Q-114 117-122 68Q-126 42-100 12C-75-19-108-117-19-127Q61-146 87-71C101-19 77-1 116 38Q141 68 121 106L159 159Z"/>
+  <!-- Backlit portrait. Only the edges of the hair and robe catch the light. -->
+  <path fill="#171627" d="M-62 1Q-56 75-81 100L0 151 77 98Q53 65 58 6Z"/>
+  <path fill="#211b2a" d="M-64-48Q-24-63-9-101Q10-73 60-66L65-26Q57 60 3 86Q-60 61-64-48Z"/>
+  <path fill="#111524" d="M-66-17Q-50 33-27 24Q1 12 27 24Q48 32 63-13L57 42Q40 81 4 94L-8 89 -14 92Q-67 64-66-17Z"/>
+  <path fill="none" stroke="#ffc16d" stroke-linecap="round" stroke-width="3" d="M-119 91Q-127 44-100 12C-75-19-108-117-19-127M26-125Q75-116 87-71C101-19 77-1 116 38"/>
+  <path fill="none" stroke="#713337" stroke-width="3" d="M-32-117C-103-80-52-28-103 48Q-117 68-106 90M37-110C90-78 59-13 98 36Q117 57 109 85"/>
+  <path fill="#ffe1a0" d="M-225 216L-189 150Q-169 130-80 89L-58 77Q-26 122 9 125L61 81 178 127 223 216Z"/>
+  <path fill="#ca7546" d="M-194 211L-88 107 -140 187 -54 114 3 129 64 83 120 105 11 151 90 131 -8 197 -82 144Z"/>
+  <path fill="#292137" d="M-182 215L-85 132 -124 190 -57 160 5 206 117 120 65 191 158 143 198 215Z"/>
+ </g>
+ <g class="shot">
+  <g id="rays" fill="#ffeba2" opacity=".56"/>
+  <circle cx="200" cy="425" r="164" fill="url(#flare)"/>
+  <path fill="#291e34" d="M0 582Q213 504 400 572V700H0Z"/>
+  <g id="gathering"/>
+  <g id="grass" stroke="#ffbd67" stroke-width="1.6" fill="none"/>
+ </g>
 </svg>
 
+<canvas id="sky" aria-hidden="true"></canvas>
 <div class="scrim" aria-hidden="true"></div>
 <div class="veil" aria-hidden="true"></div>
 
@@ -245,8 +235,26 @@
 
     <div class="scenes" id="scenes">
 
-      <section class="scene" data-dur="4800">
-        <h1 class="words">Jesus said…</h1>
+      <section class="scene intro" data-dur="3900">
+        <h1 class="words">Can you really escape <em>death?</em></h1>
+      </section>
+      <section class="scene intro" data-dur="6700">
+        <h2 class="words">China’s first emperor tried.</h2>
+        <p class="lead fade" style="--d:.8s">Over 2,000 years ago, Qin Shi Huang ordered a search for a potion that would let him live forever.</p>
+        <p class="lead fade" style="--d:4s">He died in 210 BC.</p>
+      </section>
+      <section class="scene intro" data-dur="5700">
+        <h2 class="words">What if someone died…<br>and came back?</h2>
+        <p class="lead fade" style="--d:1.2s">Outside Jerusalem, a crowd watched Roman soldiers crucify a Jewish man. He died and was buried.</p>
+      </section>
+      <section class="scene intro" data-dur="6800">
+        <h2 class="words">On the third day, his tomb was <em>empty.</em></h2>
+        <p class="lead fade" style="--d:1s">His followers said they saw him alive again. They even ate with him.</p>
+        <cite class="fade" style="--d:2s">Luke 24:1–7 · Acts 10:39–41</cite>
+      </section>
+      <section class="scene intro" data-dur="5700">
+        <h1 class="words">His name was <em>Jesus of Nazareth.</em></h1>
+        <p class="lead fade" style="--d:1.5s">And he said that one day, everyone in the grave would rise. That includes you.</p>
       </section>
 
       <section class="scene" data-dur="11000">
@@ -256,29 +264,15 @@
         </blockquote>
       </section>
 
-      <section class="scene" data-dur="4500">
-        <h1 class="words">One day…</h1>
+      <section class="scene" data-dur="5200">
+        <h2 class="words">Even if your body has turned to <em>dust…</em></h2>
       </section>
-
-      <section class="scene" data-dur="6000">
-        <h2 class="words">You will hear the voice of <em>Jesus.</em></h2>
+      <section class="scene" data-dur="5800">
+        <h2 class="words">…you’ll hear his voice.</h2>
       </section>
-
-      <section class="scene" data-dur="6000">
-        <h2 class="words">Even if you are dead…</h2>
-        <p class="lead fade" style="--d:1.4s">Even if your body has long since turned to dust.</p>
-      </section>
-
-      <section class="scene" data-dur="6500">
-        <h2 class="words">…you will hear <em>the voice.</em></h2>
-      </section>
-
-      <section class="scene" data-dur="9000">
-        <h2 class="words">Your decomposed body will start <em>reconstructing itself.</em></h2>
-        <blockquote class="small fade" style="--d:2.4s">
-          “…and the bones came together, bone to his bone.”
-          <cite>Ezekiel 37:7</cite>
-        </blockquote>
+      <section class="scene" data-dur="7300">
+        <h2 class="words">What happens to the dust?</h2>
+        <p class="lead fade" style="--d:2s">Imagine those scattered pieces coming together again.</p>
       </section>
 
       <section class="scene" data-dur="8000">
@@ -331,7 +325,7 @@
   const $ = id => document.getElementById(id);
   const scenes = [...document.querySelectorAll('.scene')];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const NS = 'http://www.w3.org/2000/svg';
+
 
   // ---------- word-by-word headings ----------
   document.querySelectorAll('.words').forEach(el => {
@@ -359,13 +353,68 @@
   let idx = 0, start = 0, elapsed = 0, paused = false;
   const sceneTime = now => Math.max(0, paused ? elapsed : elapsed + (now - start)) / 1000;
 
+  const shots = [...document.querySelectorAll('.shot')];
+  function add(parent, tag, attrs) {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [key,value] of Object.entries(attrs)) node.setAttribute(key,value);
+    $(parent).append(node);
+    return node;
+  }
+  const colors = ['#b54839','#be814e','#382c45','#e3ac68','#724052'];
+  for (let i=0;i<23;i++) {
+    const row = i<10 ? 0 : i<18 ? 1 : 2;
+    const x = row===0 ? i*44 : row===1 ? (i-10)*58 : (i-18)*98;
+    add('crowd','use',{href:'#pilgrim',color:colors[(i*3)%5],
+      transform:`translate(${x} ${590+row*70}) scale(${.44+row*.37+.08*Math.sin(i*5)})`});
+  }
+  for (let i=0;i<9;i++) {
+    const x = [28,365,83,314,134,266,200,46,349][i];
+    add('gathering','use',{href:'#pilgrim',color:i===6?'#ffe5ac':colors[i%5],
+      transform:`translate(${x} ${601+14*i}) scale(${.5+i*.14})`});
+  }
+  for(let i=0;i<28;i++) add('rays','path',{d:'M0 0L-10-305H10Z',transform:`rotate(${i*360/28})`});
+  for(let i=0;i<70;i++) add('grass','path',{d:`M${i*6} 705q-12 -18 ${13*Math.cos(i)} ${-20-39*Math.abs(Math.sin(i*3))}`});
+  for(let i=0;i<6;i++) add('embroidery','path',{d:'M0 0q-21-25 0-33Q23-25 0 0Q-25 0-22-18Q-7-19 0 0Q21 0 21-18Q9-17 0 0',fill:'none',stroke:'#cb793c','stroke-width':2,transform:`translate(${35+i%2*55} ${551+Math.floor(i/2)*59})`});
+  const transform = (id,value) => $(id).setAttribute('transform',value);
+  function illustrate(t,progress) {
+    const k = reduce ? 1 : progress;
+    const scene = sequence[idx];
+    $("sun").style.opacity = scene === 4 ? 0 : 1;
+    $('land').style.opacity = scene == null ? 0 : 1;
+    transform('clouds',`translate(${-30+60*k} 0)`);
+    transform('sun',`translate(0 ${scene===5 ? -60*prog(t,0,6) : 35*k})`);
+    if (scene===0) {
+      const h=82-70*k;
+      $("sand").setAttribute("d", `M0 0V${91-45*k}`);
+      $('above').setAttribute('d',`M0 3Q${-h*.4} ${-h*.4} ${-h*.65} ${-h}h${h*1.3}Q${h*.4} ${-h*.4} 0 3`);
+      $('below').setAttribute('d',`M-60 119V${109-22*k}L0 ${91-45*k}L60 ${109-22*k}V119Z`);
+      $('sand').setAttribute('stroke-dashoffset',-t*81);
+    }
+    if (scene===1) transform('beads',`rotate(${2*Math.sin(t*2)} 125 349)`);
+    if (scene===2) transform('crowd',`translate(0 ${13*(1-k)})`);
+    if (scene===3) {
+      const roll=prog(t,.25,3.4);
+      transform('rock',`translate(${183-143*roll} 478) rotate(${-99*roll})`);
+      $('glory').setAttribute('opacity',roll);
+    }
+    if(scene===5) {
+      const time=idx===9?t:8;
+      transform('rays',`translate(200 425) rotate(${time*1.7})`);
+      transform('gathering',`translate(0 ${100*(1-prog(time,.7,4.7))})`);
+      transform('grass',`translate(0 700) skewX(${9*Math.sin(time*2)}) translate(0 -700)`);
+    }
+  }
+  const sequence = [0,1,2,3,4,4,null,null,null,5,5,5,5];
   function show(n) {
     n = Math.max(0, Math.min(scenes.length - 1, n));
     scenes.forEach((s, k) => s.classList.toggle('on', k === n));
     bars.forEach((b, k) => b.firstChild.style.width = k < n ? '100%' : '0');
     document.body.classList.toggle('final-mode', scenes[n].classList.contains('final'));
-    document.body.classList.toggle('dim', n === 8);
-    document.body.classList.toggle('dim-soft', n >= 9);
+    shots[5].style.removeProperty("opacity");
+    shots[5].style.transition = n === 9 ? "none" : "";
+    shots.forEach((shot,i) => shot.classList.toggle('visible', sequence[n] === i));
+    document.body.classList.toggle('dim', n === 10);
+    document.body.classList.toggle('dim-soft', n >= 11);
     $('hint').style.opacity = n === 0 ? 1 : 0;
     idx = n; elapsed = 0; start = performance.now();
   }
@@ -395,164 +444,52 @@
   const prog = (t, a, b) => ease(clamp((t - a) / (b - a)));
   const rand = (a, b) => a + Math.random() * (b - a);
 
-  // ---------- the person shape, sampled for the dust ----------
-  // segments: [x1,y1,x2,y2,radius] in the same coords as <g id="person">
-  const SEG = [...document.querySelectorAll('#person line')].map(l =>
-    ['x1', 'y1', 'x2', 'y2'].map(a => +l.getAttribute(a)).concat(+l.getAttribute('stroke-width') / 2));
-  const area = SEG.map(([x1, y1, x2, y2, r]) => Math.hypot(x2 - x1, y2 - y1) * 2 * r + Math.PI * r * r);
-  const total = area.reduce((a, b) => a + b, 0);
-  function samplePerson() {
-    let k = Math.random() * total, i = 0;
-    while (k > area[i]) k -= area[i++];
-    const [x1, y1, x2, y2, r] = SEG[i];
-    const u = Math.random(), a = Math.random() * 6.283, d = Math.sqrt(Math.random()) * r * .92;
-    return [lerp(x1, x2, u) + Math.cos(a) * d, lerp(y1, y2, u) + Math.sin(a) * d];
+  const canvas = $('sky'), ctx = canvas.getContext('2d');
+  function resize() {
+    const scale = Math.min(devicePixelRatio, 2);
+    canvas.width = innerWidth*scale;
+    canvas.height = innerHeight*scale;
+    const unit = canvas.height/700;
+    ctx.setTransform(unit,0,0,unit,canvas.width/2,0);
   }
-  // Body pose: centre (cx, cy), angle in degrees. Local centre of the person is (0,-75).
-  const pose = (cx, cy, a) => ({ cx, cy, a });
-  function place([x, y], p) {
-    const r = p.a * Math.PI / 180, yy = y + 75;
-    return [p.cx + x * Math.cos(r) - yy * Math.sin(r), p.cy + x * Math.sin(r) + yy * Math.cos(r)];
-  }
-  const poseAttr = (p, s = 1) => `translate(${p.cx} ${p.cy}) rotate(${p.a}) scale(${s}) translate(0 75)`;
-  const LYING = pose(200, 893, -90), UNDER = pose(200, 830, 0), RISEN = pose(200, 482, 0);
+  resize();
+  addEventListener('resize',resize);
 
-  // ---------- dust particles ----------
-  const N = 340, dust = [];
-  for (let i = 0; i < N; i++) {
-    const frag = Math.random() < .22;
-    const el = document.createElementNS(NS, frag ? 'line' : 'circle');
-    const wide = Math.random() < .3;
-    const p = {
-      el, frag,
-      sx: wide ? rand(118, 282) : rand(126, 276) + (Math.random() - .5) * 10,
-      sy: wide ? rand(852, 908) : 908 - Math.abs(rand(-1, 1) * rand(0, 1)) * 26,
-      tgt: samplePerson(), delay: rand(0, 2.2), ph: rand(0, 6.28),
-      r: frag ? rand(.9, 1.5) : rand(.7, 2.2), len: rand(3, 9), ang: rand(0, 3.14),
-    };
-    if (frag) { el.setAttribute('stroke-linecap', 'round'); el.setAttribute('stroke-width', p.r * 1.6); }
-    $('dust').append(el); dust.push(p);
-  }
-
-  // ---------- voice waves ----------
-  const WN = 6, waves = [...Array(WN)].map(() => { const c = document.createElementNS(NS, 'circle'); $('waves').append(c); return c; });
-
-  // ---------- smoothed values ----------
-  const S = { cam: 0, jesus: 0, heaven: 0, moon: 1, dawn: 0, waves: 0, scrim: .7 };
-  const smooth = (k, target, rate, dt) => S[k] += (target - S[k]) * (1 - Math.exp(-dt * rate));
-  const setO = (id, v) => $(id).setAttribute('opacity', v.toFixed(3));
-
-  // ---------- starfield ----------
-  const c = $('sky'), x = c.getContext('2d');
-  let W, H, stars;
-  const resize = () => {
-    W = c.width = innerWidth * devicePixelRatio; H = c.height = innerHeight * devicePixelRatio;
-    stars = Array.from({ length: Math.round(W * H / 9000) }, () => ({
-      x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.3 + .2, v: Math.random() * .2 + .04, p: Math.random() * 6.28 }));
-  };
-  resize(); addEventListener('resize', resize);
-
-  let last = performance.now();
+  // Sample a robed figure in the same coordinates used for drawing.
+  const outline = new Path2D('M-7 -111 C-24 -117 -19 -147 0 -145 C17 -146 21 -121 9 -111 L11 -103 Q34 -99 36 -87 L46 -49 66 -15 62 -4 57 -7 56 -17 31 -41 22 -67 25 -15 37 91 23 95 20 117 30 126 9 126 2 96 -6 96 -13 124 -34 124 -24 115 -24 93 -39 88 -24 1 -23 -69 -33 -42 -55 -19 -58 -8 -65 -5 -65 -17 -47 -49 -37 -85 Q-34 -98 -10 -103Z');
+  const sample = document.createElement('canvas').getContext('2d');
+  const dust = Array.from({length:1900}, () => {
+    let x,y;
+    do { x=rand(-66,66); y=rand(-146,126); } while(!sample.isPointInPath(outline,x,y));
+    return {x,y, start:rand(-210,210), ground:rand(490,625), phase:rand(0,6.28), r:rand(.35,1.35)};
+  });
   function frame(now) {
-    const dt = reduce ? 10 : Math.min(.1, (now - last) / 1000); last = now;
     const dur = +scenes[idx].dataset.dur;
     let t = sceneTime(now);
-    if (dur) { bars[idx].firstChild.style.width = Math.min(100, t * 1000 / dur * 100) + '%'; if (t * 1000 >= dur && !paused) show(idx + 1); }
-    else bars[idx].firstChild.style.width = '100%';
-    if (reduce) t = 60;
-    const s = idx;
-
-    // camera (top of the 700-tall view, in world units)
-    let cam = 0;
-    if (s === 2) cam = 40;
-    if (s === 3) cam = 20;
-    if (s >= 4 && s <= 6) cam = 420;
-    if (s === 7) cam = t < 1.4 ? 420 : 150;
-    if (s >= 8) cam = 150;
-    smooth('cam', cam, s === 7 ? 1.3 : 1.8, dt);
-    const vw = 700 * innerWidth / innerHeight;
-    $('world').setAttribute('viewBox', `${200 - vw / 2} ${S.cam.toFixed(2)} ${vw} 700`);
-
-    // sky pieces
-    smooth('jesus', s <= 1 ? 1 : 0, 2, dt); setO('jesus', S.jesus);
-    smooth('heaven', s >= 3 && s <= 7 ? 1 : s >= 8 ? .55 : 0, 1.6, dt);
-    const flick = s === 3 || s === 5 ? .9 + .1 * Math.sin(now / 180) : 1;
-    setO('heaven', S.heaven * flick);
-    smooth('moon', s <= 2 ? 1 : 0, 1.5, dt); setO('moon', S.moon);
-    smooth('dawn', s >= 7 ? 1 : 0, s === 7 ? .7 : 1.5, dt); setO('dawn', S.dawn);
-    smooth('scrim', s >= 4 && s <= 6 ? .95 : s === 3 ? .45 : .75, 2, dt); document.body.style.setProperty('--scrim', S.scrim.toFixed(3));
-
-    // voice waves
-    const waveOn = s === 1 || s === 3 || s === 5;
-    smooth('waves', waveOn ? 1 : 0, 3, dt);
-    const src = s <= 1 ? [200, 432] : [200, -40];
-    const maxR = s <= 1 ? 420 : 1100, speed = s <= 1 ? 110 : 240, gap = maxR / WN;
-    const radii = [];
-    waves.forEach((cEl, i) => {
-      const r = (t * speed + i * gap) % maxR; radii.push(r);
-      cEl.setAttribute('cx', src[0]); cEl.setAttribute('cy', src[1]); cEl.setAttribute('r', r.toFixed(1));
-      cEl.setAttribute('opacity', ((1 - r / maxR) * .8 * S.waves * clamp(r / 30)).toFixed(3));
-    });
-
-    // dust + body
-    const conv = s === 6 ? t : s > 6 ? 99 : 0;
-    let bodyO = 0, bodyPose = LYING;
-    if (s === 6) bodyO = prog(t, 4.2, 6);
-    if (s >= 7) {
-      bodyO = 1;
-      const rot = s === 7 ? prog(t, .2, 1.6) : 1, up = s === 7 ? prog(t, 1.4, 4.4) : 1;
-      bodyPose = pose(200, lerp(lerp(LYING.cy, UNDER.cy, rot), RISEN.cy, up), lerp(-90, 0, rot));
-    }
-    $('body').setAttribute('opacity', bodyO.toFixed(3));
-    $('body').firstElementChild.setAttribute('transform', poseAttr(bodyPose));
-    const burst = s === 7 ? Math.sin(Math.PI * clamp((t - 3) / 2.2)) : 0;
-    setO('burst', burst);
-
-    const showDust = s >= 4 && s <= 6;
-    for (const p of dust) {
-      const k = prog(conv, .6 + p.delay, 2.8 + p.delay);
-      const [tx, ty] = place(p.tgt, LYING);
-      const arc = Math.sin(Math.PI * k) * -18;
-      const px = lerp(p.sx, tx, k), py = lerp(p.sy, ty, k) + arc;
-      // shimmer when a wave passes over this speck
-      let hit = 0;
-      if (s === 5 && S.waves > .2) {
-        const d = Math.hypot(px - src[0], py - src[1]);
-        for (const r of radii) hit = Math.max(hit, Math.exp(-(((r - d) / 34) ** 2)));
+    if (dur && t*1000 >= dur && !paused) { show(idx+1); t=0; }
+    const progress = dur ? clamp(t*1000/dur) : 1;
+    bars[idx].firstChild.style.width = (dur ? progress*100 : 100)+'%';
+    if (reduce) t=60;
+    illustrate(t,progress);
+    const half = 350*innerWidth/innerHeight;
+    ctx.clearRect(-half,0,half*2,700);
+    ctx.fillStyle='#ffda98';
+    if (idx >= 6 && idx <= 9) {
+      const gather = idx===8 ? t : idx===9 ? 10 : 0;
+      const rise = idx===9 ? prog(t,0,2.8) : 0;
+      if (idx===9) shots[5].style.opacity = prog(t,.6,3);
+      for (const p of dust) {
+        const k=prog(gather,p.phase*.32,4+p.phase*.35);
+        const wave=idx===7 ? Math.exp(-Math.pow((p.start+250-t*95)/58,2)) : 0;
+        const x=lerp(p.start,p.x,k)+Math.sin(k*Math.PI)*55*Math.cos(p.phase);
+        const y=lerp(p.ground,p.y+462,k)-rise*95-90*wave-7*Math.cos(t+p.phase)*(1-k);
+        ctx.globalAlpha=(.49+.23*Math.sin(t*2+p.phase)+.25*wave)*(1-rise);
+        ctx.fillRect(x,y,p.r,p.r);
       }
-      const base = s === 4 ? .28 : s === 5 ? .32 + .25 * clamp(t / 5) : .35;
-      let o = showDust ? Math.min(1, base + hit * .7 + k * .6) : 0;
-      if (s === 6) o *= 1 - prog(t, 5.2, 7.2) * .9;
-      const glow = Math.max(hit, k);
-      const col = glow > .5 ? '#ffffff' : glow > .15 ? '#ffd2c2' : '#b9bcc4';
-      if (p.frag) {
-        const a = lerp(p.ang, 0, k), L = lerp(p.len, .1, k) / 2;
-        p.el.setAttribute('x1', (px - Math.cos(a) * L).toFixed(1)); p.el.setAttribute('y1', (py - Math.sin(a) * L).toFixed(1));
-        p.el.setAttribute('x2', (px + Math.cos(a) * L).toFixed(1)); p.el.setAttribute('y2', (py + Math.sin(a) * L).toFixed(1));
-        p.el.setAttribute('stroke', col);
-      } else {
-        p.el.setAttribute('cx', px.toFixed(1)); p.el.setAttribute('cy', (py + (k < 1 && !reduce ? Math.sin(now / 700 + p.ph) * .6 : 0)).toFixed(1));
-        p.el.setAttribute('r', (p.r * (1 + hit * .6)).toFixed(2)); p.el.setAttribute('fill', col);
-      }
-      p.el.setAttribute('opacity', o.toFixed(3));
     }
-
-    // others rising from their graves
-    const rr = s === 7 ? prog(t, 1.8, 5) : s > 7 ? 1 : 0;
-    const r1 = $('r1'), r2 = $('r2');
-    r1.setAttribute('transform', poseAttr(pose(60, lerp(700, 505, rr), 0), .68));
-    r2.setAttribute('transform', poseAttr(pose(337, lerp(700, 507, rr), 0), .66));
-    r1.setAttribute('opacity', (rr * .85).toFixed(3)); r2.setAttribute('opacity', (rr * .85).toFixed(3));
-    const fr = s === 7 ? prog(t, 2.6, 5.6) : s > 7 ? 1 : 0;
-    $('farRisers').setAttribute('opacity', fr.toFixed(3));
-    $('farRisers').setAttribute('transform', `translate(0 ${lerp(30, 0, fr).toFixed(1)})`);
-
-    // stars
-    x.clearRect(0, 0, W, H);
-    for (const st of stars) {
-      if (!reduce) { st.y -= st.v * devicePixelRatio; if (st.y < -2) { st.y = H + 2; st.x = Math.random() * W; } }
-      x.globalAlpha = (.4 + .4 * Math.sin(now / 900 + st.p)) * (1 - S.dawn * .5);
-      x.fillStyle = '#fff'; x.beginPath(); x.arc(st.x, st.y, st.r * devicePixelRatio, 0, 6.283); x.fill();
+    for (const p of dust.slice(0,75)) {
+      ctx.globalAlpha=.22+.18*Math.sin(t+p.phase);
+      ctx.fillRect(p.start+6*Math.sin(p.phase+t*.4),700-((p.phase*111+t*p.r*9)%700),p.r,p.r);
     }
     requestAnimationFrame(frame);
   }
